@@ -27,6 +27,8 @@ QtObject {
     // Fluent-inspired token set. Keep it local to the application: no external
     // UI runtime or design-system dependency is required.
     readonly property color canvas: darkMode ? "#1b1b1b" : "#f3f3f3"
+    // 状态机画布网格：两种主题下都保持低对比度
+    readonly property color graphGrid: darkMode ? "#2c2c2c" : "#e6e6e6"
     readonly property color header: darkMode ? "#272727" : "#fbfbfb"
     readonly property color panel: darkMode ? "#2b2b2b" : "#ffffff"
     readonly property color layer: darkMode ? "#272727" : "#ffffff"

@@ -116,12 +116,14 @@ Popup {
         }
 
         ScrollView {
+            id: outputsScroll
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
+            contentWidth: availableWidth
 
             ColumnLayout {
-                width: parent.width
+                width: outputsScroll.availableWidth
                 spacing: 6
 
                 Repeater {
@@ -137,19 +139,20 @@ Popup {
                         required property string inactiveValue
 
                         Layout.fillWidth: true
-                        Layout.preferredHeight: 78
+                        Layout.preferredHeight: 86
                         color: Theme.canvas
                         radius: Theme.controlRadius
                         border.color: Theme.border
                         border.width: 1
 
-                        ColumnLayout {
+                        Column {
+                            id: cardColumn
                             anchors.fill: parent
                             anchors.margins: 8
                             spacing: 6
 
                             RowLayout {
-                                Layout.fillWidth: true
+                                width: parent.width
                                 spacing: 6
 
                                 FluentComboBox {
@@ -175,6 +178,7 @@ Popup {
                                 }
                                 FluentTextField {
                                     Layout.fillWidth: true
+                                    Layout.minimumWidth: 110
                                     Layout.preferredHeight: 28
                                     compact: true
                                     text: target
@@ -191,7 +195,7 @@ Popup {
                             }
 
                             RowLayout {
-                                Layout.fillWidth: true
+                                width: parent.width
                                 spacing: 8
                                 Label { text: Language.text("激活值"); color: Theme.textSecondary; font.pixelSize: 9 }
                                 FluentTextField {

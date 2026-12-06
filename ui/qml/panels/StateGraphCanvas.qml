@@ -34,13 +34,39 @@ Flickable {
             color: Theme.canvas
         }
 
+        // 对齐参考线：拖动节点靠近其它节点同一行/列时显示
+        Rectangle {
+            x: canvasRoot.page.snapGuideX
+            y: 0
+            width: 1
+            height: parent.height
+            color: Theme.accent
+            opacity: 0.65
+            visible: canvasRoot.page.snapGuideX >= 0
+            z: 1.1
+        }
+        Rectangle {
+            x: 0
+            y: canvasRoot.page.snapGuideY
+            width: parent.width
+            height: 1
+            color: Theme.accent
+            opacity: 0.65
+            visible: canvasRoot.page.snapGuideY >= 0
+            z: 1.1
+        }
+
         Canvas {
             id: transitionCanvas
             anchors.fill: parent
             z: 1
 
             property int graphRevision: canvasRoot.page.revision
+            // Canvas 不会自动响应 Theme.darkMode 的颜色变化，必须显式重绘，
+            // 否则切换主题后会保留上一套主题的网格/连线颜色。
+            property bool themeDarkMode: Theme.darkMode
             onGraphRevisionChanged: requestPaint()
+            onThemeDarkModeChanged: requestPaint()
             Component.onCompleted: requestPaint()
 
             onPaint: {
@@ -48,7 +74,7 @@ Flickable {
                 ctx.clearRect(0, 0, width, height)
 
                 // 网格背景
-                ctx.strokeStyle = Theme.surface
+                ctx.strokeStyle = Theme.graphGrid
                 ctx.lineWidth = 1
                 for (var gx = 0; gx < width; gx += 36) {
                     ctx.beginPath()
@@ -100,6 +126,92 @@ Flickable {
                     ctx.font = "11px sans-serif"
                     ctx.fillStyle = selected ? Theme.warning : Theme.textSecondary
                     ctx.fillText(transition.eventName, label.x, label.y)
+                }
+            }
+        }
+
+        // 连线命中区域：整张画布可点击选线，右键直接删除。
+        // 放在 Canvas 之上、连线拖动把手/状态节点之下，不抢占节点交互。
+        MouseArea {
+            id: transitionHitArea
+            anchors.fill: parent
+            z: 1.2
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            hoverEnabled: true
+
+            property int contextTransitionIndex: -1
+
+            function distanceToSegment(px, py, a, b) {
+                var dx = b.x - a.x
+                var dy = b.y - a.y
+                var lengthSquared = dx * dx + dy * dy
+                if (lengthSquared === 0)
+                    return Math.hypot(px - a.x, py - a.y)
+                var t = Math.max(0, Math.min(1,
+                            ((px - a.x) * dx + (py - a.y) * dy) / lengthSquared))
+                return Math.hypot(px - (a.x + t * dx), py - (a.y + t * dy))
+            }
+
+            function transitionAt(x, y) {
+                var best = -1
+                var bestDistance = 12
+                for (var i = 0; i < canvasRoot.page.transitionModelRef.count; ++i) {
+                    var route = canvasRoot.page.transitionRoute(i)
+                    if (!route)
+                        continue
+                    for (var p = 1; p < route.points.length; ++p) {
+                        var distance = distanceToSegment(x, y, route.points[p - 1],
+                                                         route.points[p])
+                        if (distance <= bestDistance) {
+                            bestDistance = distance
+                            best = i
+                        }
+                    }
+                }
+                return best
+            }
+
+            onClicked: function(mouse) {
+                var index = transitionAt(mouse.x, mouse.y)
+                if (index < 0) {
+                    if (mouse.button === Qt.LeftButton)
+                        canvasRoot.page.selectedTransitionId = ""
+                    return
+                }
+                var transition = canvasRoot.page.transitionModelRef.get(index)
+                canvasRoot.page.selectedTransitionId = transition.transitionId
+                canvasRoot.page.revision += 1
+                if (mouse.button === Qt.RightButton) {
+                    contextTransitionIndex = index
+                    transitionMenu.x = mouse.x
+                    transitionMenu.y = mouse.y
+                    transitionMenu.open()
+                }
+            }
+        }
+
+        Menu {
+            id: transitionMenu
+            width: 160
+            padding: 4
+
+            MenuItem {
+                text: Language.text("删除迁移")
+                enabled: transitionHitArea.contextTransitionIndex >= 0
+                onClicked: {
+                    var index = transitionHitArea.contextTransitionIndex
+                    if (index >= 0 && index < canvasRoot.page.transitionModelRef.count) {
+                        var id = canvasRoot.page.transitionModelRef.get(index).transitionId
+                        canvasRoot.page.removeTransition(id)
+                    }
+                }
+            }
+            MenuItem {
+                text: Language.text("恢复默认连线路径")
+                enabled: transitionHitArea.contextTransitionIndex >= 0
+                onClicked: {
+                    canvasRoot.page.resetTransitionRoute(
+                                transitionHitArea.contextTransitionIndex)
                 }
             }
         }
@@ -199,8 +311,12 @@ Flickable {
                 connectionSource: stateNode.stateId === canvasRoot.page.connectFromId
                 arrayEnabled: stateNode.arrayEnabled
                 arrayPointCount: stateNode.arrayPointCount
+                snapPosition: function(id, x, y) {
+                    return canvasRoot.page.snapStatePosition(id, x, y)
+                }
                 onNodeClicked: function(id) { canvasRoot.page.selectState(id) }
                 onNodeMoved: function(id, x, y) { canvasRoot.page.moveState(id, x, y) }
+                onNodeDragFinished: canvasRoot.page.clearSnapGuides()
             }
         }
 

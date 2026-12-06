@@ -18,6 +18,11 @@ class ExecutionController : public QObject
                NOTIFY holdActiveChanged)
     Q_PROPERTY(bool autoResumeOnHoldClear READ autoResumeOnHoldClear
                WRITE setAutoResumeOnHoldClear NOTIFY autoResumeOnHoldClearChanged)
+    // 非空表示当前有未确认的告警/错误，恢复执行会被拒绝
+    Q_PROPERTY(QString resumeBlockedReason READ resumeBlockedReason
+               NOTIFY resumeBlockedReasonChanged)
+    Q_PROPERTY(bool resumeBlocked READ resumeBlocked
+               NOTIFY resumeBlockedReasonChanged)
 
 public:
     enum Mode : int {
@@ -39,6 +44,8 @@ public:
     Q_INVOKABLE bool canExecute() const;
     bool holdActive() const { return m_holdActive; }
     bool autoResumeOnHoldClear() const { return m_autoResumeOnHoldClear; }
+    QString resumeBlockedReason() const { return m_resumeBlockedReason; }
+    bool resumeBlocked() const { return !m_resumeBlockedReason.isEmpty(); }
 
     void setHoldActive(bool active);
     void setAutoResumeOnHoldClear(bool enabled);
@@ -47,6 +54,9 @@ public:
     Q_INVOKABLE void requestPause(const QString &reason = QStringLiteral("操作员暂停"));
     Q_INVOKABLE void requestResume();
     Q_INVOKABLE void stop();
+    // 由主界面根据 Logger 告警状态设置；空字符串表示允许恢复
+    Q_INVOKABLE void setResumeGuard(const QString &reason);
+    Q_INVOKABLE void clearResumeGuard();
 
     // Each hardware or long-running action claims this gate before it starts.
     Q_INVOKABLE bool beginAction(const QString &actionName);
@@ -61,6 +71,7 @@ signals:
     void currentActionChanged();
     void holdActiveChanged();
     void autoResumeOnHoldClearChanged();
+    void resumeBlockedReasonChanged();
     void actionRejected(const QString &actionName, const QString &reason);
 
 private:
@@ -76,6 +87,7 @@ private:
     bool m_holdPauseActive{false};
     bool m_manualPauseActive{false};
     bool m_resumeAfterAction{false};
+    QString m_resumeBlockedReason;
 };
 
 #endif // EXECUTIONCONTROLLER_H

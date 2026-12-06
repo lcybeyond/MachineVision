@@ -50,6 +50,9 @@ Item {
                 Layout.alignment: Qt.AlignVCenter
                 radius: Theme.controlRadius
                 color: logoMouse.containsMouse ? Theme.accentHover : Theme.accent
+                scale: logoMouse.containsMouse ? 1.035 : 1.0
+                Behavior on scale { NumberAnimation { duration: Theme.durationFast; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: Theme.durationFast } }
 
                 Label {
                     anchors.centerIn: parent
@@ -133,6 +136,7 @@ Item {
                             visible: !root.compact
                             name: navItem.modelData.icon
                             color: navItem.selected ? Theme.accent : Theme.textMuted
+                            Behavior on color { ColorAnimation { duration: Theme.durationFast } }
                             Layout.preferredWidth: root.navIconSize
                             Layout.preferredHeight: root.navIconSize
                         }
@@ -143,6 +147,7 @@ Item {
                             font.family: Theme.fontFamily
                             font.pixelSize: root.navFontSize
                             font.weight: navItem.selected ? Font.DemiBold : Font.Normal
+                            Behavior on color { ColorAnimation { duration: Theme.durationFast } }
                         }
                     }
 

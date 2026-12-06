@@ -446,10 +446,22 @@ function defaultSimpleInspectDocument() {
             { id: "transition4", from: "report", to: "home", event: "reported", condition: "", action: "", routeOffset: 0 },
             { id: "transition5", from: "home", to: "wait", event: "homed", condition: "", action: "", routeOffset: 0 },
         ],
-        ioSignals: [{
-            id: "start_button", name: "启动按钮", connection: "modbus1",
-            semantic: "start", eventName: "start", address: 0, bit: 0,
-            activeHigh: true, enabled: true, autoResume: true, autoReset: true
-        }]
+        ioSignals: [
+            {
+                id: "start_button", name: "启动按钮", connection: "modbus1",
+                semantic: "start", eventName: "start", address: 0, bit: 0,
+                activeHigh: true, enabled: true, autoResume: true, autoReset: true
+            },
+            {
+                id: "stop_button", name: "停止按钮", connection: "modbus1",
+                semantic: "pause", eventName: "", address: 1, bit: 0,
+                activeHigh: true, enabled: true, autoResume: false, autoReset: true
+            },
+            {
+                id: "run_button", name: "运行按钮", connection: "modbus1",
+                semantic: "resume", eventName: "", address: 2, bit: 0,
+                activeHigh: true, enabled: true, autoResume: true, autoReset: true
+            }
+        ]
     }
 }

@@ -4,6 +4,7 @@
 
 #include <QDebug>
 #include <QFile>
+#include <QStorageInfo>
 #include <algorithm>
 
 #if defined(Q_OS_MACOS)
@@ -20,6 +21,54 @@ SystemMonitor::SystemMonitor(QObject *parent)
     connect(m_timer, &QTimer::timeout, this, &SystemMonitor::updateMetrics);
     m_timer->start(1000);
     updateMetrics();
+}
+
+int SystemMonitor::readDiskUsagePercent()
+{
+    const QStorageInfo storage = QStorageInfo::root();
+    if (!storage.isValid() || storage.bytesTotal() <= 0)
+        return -1;
+    const qint64 used = storage.bytesTotal() - storage.bytesAvailable();
+    return std::clamp(int((used * 100) / storage.bytesTotal()), 0, 100);
+}
+
+int SystemMonitor::readCpuUsagePercent()
+{
+    quint64 total = 0;
+    quint64 idle = 0;
+#if defined(Q_OS_MACOS)
+    host_cpu_load_info_data_t cpuLoad{};
+    mach_msg_type_number_t count = HOST_CPU_LOAD_INFO_COUNT;
+    const mach_port_t hostPort = mach_host_self();
+    if (host_statistics(hostPort, HOST_CPU_LOAD_INFO,
+                        reinterpret_cast<host_info_t>(&cpuLoad), &count) != KERN_SUCCESS)
+        return -1;
+    for (int i = 0; i < CPU_STATE_MAX; ++i)
+        total += cpuLoad.cpu_ticks[i];
+    idle = cpuLoad.cpu_ticks[CPU_STATE_IDLE];
+#elif defined(Q_OS_LINUX)
+    QFile stat(QStringLiteral("/proc/stat"));
+    if (!stat.open(QIODevice::ReadOnly | QIODevice::Text))
+        return -1;
+    const QByteArray line = stat.readLine();
+    const QList<QByteArray> parts = line.simplified().split(' ');
+    if (parts.size() < 5 || parts.first() != "cpu")
+        return -1;
+    for (int i = 1; i < parts.size(); ++i)
+        total += parts.at(i).toULongLong();
+    idle = parts.value(4).toULongLong();
+#else
+    return -1;
+#endif
+    if (total == 0)
+        return -1;
+    const quint64 totalDelta = total - m_prevCpuTotal;
+    const quint64 idleDelta = idle - m_prevCpuIdle;
+    m_prevCpuTotal = total;
+    m_prevCpuIdle = idle;
+    if (totalDelta == 0)
+        return -1;
+    return std::clamp(int(((totalDelta - idleDelta) * 100) / totalDelta), 0, 100);
 }
 
 int SystemMonitor::readMemoryUsagePercent()
@@ -62,9 +111,21 @@ int SystemMonitor::readMemoryUsagePercent()
 
 void SystemMonitor::updateMetrics()
 {
-    const int usage = readMemoryUsagePercent();
-    if (usage < 0 || usage == m_memoryUsagePercent)
-        return;
-    m_memoryUsagePercent = usage;
-    emit memoryUsageChanged();
+    const int cpu = readCpuUsagePercent();
+    if (cpu >= 0 && cpu != m_cpuUsagePercent) {
+        m_cpuUsagePercent = cpu;
+        emit cpuUsageChanged();
+    }
+
+    const int memory = readMemoryUsagePercent();
+    if (memory >= 0 && memory != m_memoryUsagePercent) {
+        m_memoryUsagePercent = memory;
+        emit memoryUsageChanged();
+    }
+
+    const int disk = readDiskUsagePercent();
+    if (disk >= 0 && disk != m_diskUsagePercent) {
+        m_diskUsagePercent = disk;
+        emit diskUsageChanged();
+    }
 }

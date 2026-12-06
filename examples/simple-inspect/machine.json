@@ -104,6 +104,32 @@
       "autoResume": true,
       "eventName": "start",
       "autoReset": true
+    },
+    {
+      "id": "stop_button",
+      "name": "停止按钮",
+      "connection": "modbus1",
+      "semantic": "pause",
+      "eventName": "",
+      "address": 1,
+      "bit": 0,
+      "activeHigh": true,
+      "enabled": true,
+      "autoResume": false,
+      "autoReset": true
+    },
+    {
+      "id": "run_button",
+      "name": "运行按钮",
+      "connection": "modbus1",
+      "semantic": "resume",
+      "eventName": "",
+      "address": 2,
+      "bit": 0,
+      "activeHigh": true,
+      "enabled": true,
+      "autoResume": true,
+      "autoReset": true
     }
   ]
 }

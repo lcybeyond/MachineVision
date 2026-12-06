@@ -48,6 +48,9 @@ Item {
     property var motionAxisSelections: ({})
     property string motionTargetField: "entry"
     property bool motionAppend: true
+    // 拖动节点时对齐参考线（-1 表示不显示）
+    property real snapGuideX: -1
+    property real snapGuideY: -1
     // 上一次运行保存下来的状态（用于断电/崩溃后由操作员确认恢复）
     property string recoverStateId: ""
     property string recoverStateTitle: ""
@@ -150,13 +153,27 @@ Item {
                                             && (executionController.mode === 2
                                                 || executionController.mode === 3)
 
+    function resumeExecution() {
+        if (!executionController)
+            return false
+        if (executionController.resumeBlocked) {
+            resumeAlertsDialog.open()
+            return false
+        }
+        executionController.requestResume()
+        statusText = "流程已恢复执行"
+        return true
+    }
+
     function togglePause() {
         if (!executionController)
             return
-        if (executionPaused)
-            executionController.requestResume()
-        else
-            executionController.requestPause("操作员暂停")
+        if (executionPaused) {
+            resumeExecution()
+        } else {
+            executionController.requestPause("操作员停止")
+            statusText = "流程已停止，按「运行」继续"
+        }
     }
 
     function runtimeSnapshotPath() {
@@ -517,6 +534,49 @@ Item {
         if (selectedTransitionId === id)
             selectedTransitionId = ""
         markDirty("已删除迁移")
+    }
+
+    function snapStatePosition(id, x, y) {
+        var threshold = 8
+        var bestX = x
+        var bestY = y
+        var guideX = -1
+        var guideY = -1
+        var minDx = threshold + 1
+        var minDy = threshold + 1
+        for (var i = 0; i < stateModel.count; ++i) {
+            var other = stateModel.get(i)
+            if (other.stateId === id)
+                continue
+            var dx = Math.abs(Number(other.nodeX) - x)
+            if (dx < minDx) {
+                minDx = dx
+                bestX = Number(other.nodeX)
+                guideX = Number(other.nodeX) + 92
+            }
+            var dy = Math.abs(Number(other.nodeY) - y)
+            if (dy < minDy) {
+                minDy = dy
+                bestY = Number(other.nodeY)
+                guideY = Number(other.nodeY) + 41
+            }
+        }
+        if (minDx > threshold) {
+            bestX = x
+            guideX = -1
+        }
+        if (minDy > threshold) {
+            bestY = y
+            guideY = -1
+        }
+        snapGuideX = guideX
+        snapGuideY = guideY
+        return { x: bestX, y: bestY }
+    }
+
+    function clearSnapGuides() {
+        snapGuideX = -1
+        snapGuideY = -1
     }
 
     function moveState(id, x, y) {
@@ -1187,6 +1247,15 @@ Item {
     }
 
     function startMachine() {
+        // 暂停中按「运行流程」等价于恢复，而不是从头重新启动
+        if (stateMachineRunner && stateMachineRunner.running && root.executionPaused) {
+            resumeExecution()
+            return
+        }
+        if (stateMachineRunner && stateMachineRunner.running) {
+            statusText = "流程正在运行"
+            return
+        }
         if (dirty && !saveMachine())
             return
         if (!stateMachineRunner || !synchronizeRunner()) {
@@ -1400,7 +1469,7 @@ Item {
                 }
 
                 EditorButton {
-                    label: root.executionPaused ? Language.text("恢复") : Language.text("暂停")
+                    label: root.executionPaused ? Language.text("运行") : Language.text("停止")
                     visible: root.executionPaused
                              || (root.executionController
                                  && (root.executionController.mode === 1
@@ -1409,7 +1478,7 @@ Item {
                 }
 
                 EditorButton {
-                    label: Language.text("停止")
+                    label: Language.text("终止")
                     danger: true
                     onClicked: root.stopMachine()
                 }
@@ -1644,6 +1713,104 @@ Item {
                     onClicked: {
                         recoveryConfirmPopup.close()
                         root.recoverLastState()
+                    }
+                }
+            }
+        }
+    }
+
+    Popup {
+        id: resumeAlertsDialog
+        modal: true
+        padding: 16
+        width: 560
+        height: 360
+        anchors.centerIn: Overlay.overlay
+        closePolicy: Popup.CloseOnEscape
+
+        background: Rectangle {
+            color: Theme.surfaceRaised
+            radius: Theme.radiusLarge
+            border.color: Theme.border
+            border.width: 1
+        }
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 10
+
+            Label {
+                text: Language.text("恢复前确认告警")
+                color: Theme.textPrimary
+                font.pixelSize: 15
+                font.weight: Font.DemiBold
+            }
+            Label {
+                Layout.fillWidth: true
+                text: Language.text("存在未处理的告警，确认后才能恢复执行：")
+                      + " " + Language.text("错误") + " " + Logger.errorCount
+                      + "  ·  " + Language.text("警告") + " " + Logger.warningCount
+                color: Theme.warning
+                font.pixelSize: 11
+                wrapMode: Text.WordWrap
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: Logger.lastErrorMessage !== ""
+                text: Logger.lastErrorMessage
+                color: Theme.danger
+                font.pixelSize: 10
+                wrapMode: Text.WordWrap
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                color: Theme.canvas
+                radius: Theme.controlRadius
+                border.color: Theme.border
+                border.width: 1
+
+                ScrollView {
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    clip: true
+
+                    ColumnLayout {
+                        width: parent.width
+                        spacing: 3
+                        Repeater {
+                            model: Logger.recentAlerts
+                            Label {
+                                required property string modelData
+                                Layout.fillWidth: true
+                                text: modelData
+                                color: Theme.textSecondary
+                                font.family: Theme.fontFamilyMono
+                                font.pixelSize: 9
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                FluentButton {
+                    label: Language.text("取消")
+                    onClicked: resumeAlertsDialog.close()
+                }
+                FluentButton {
+                    label: Language.text("确认并继续")
+                    kind: "danger"
+                    onClicked: {
+                        Logger.clearAlerts()
+                        executionController.clearResumeGuard()
+                        executionController.requestResume()
+                        statusText = "告警已确认，流程已恢复执行"
+                        resumeAlertsDialog.close()
                     }
                 }
             }

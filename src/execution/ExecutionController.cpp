@@ -112,11 +112,29 @@ void ExecutionController::requestPauseInternal(const QString &reason, bool fromH
     setMode(m_currentAction.isEmpty() ? Paused : Pausing);
 }
 
+void ExecutionController::setResumeGuard(const QString &reason)
+{
+    if (m_resumeBlockedReason == reason)
+        return;
+    m_resumeBlockedReason = reason;
+    emit resumeBlockedReasonChanged();
+}
+
+void ExecutionController::clearResumeGuard()
+{
+    setResumeGuard(QString());
+}
+
 void ExecutionController::requestResume()
 {
     if (!AuthManager::permit(QStringLiteral("run.execute"), QStringLiteral("继续执行"))) {
         setPauseReason(QStringLiteral("当前用户无权继续执行"));
         emit actionRejected(QStringLiteral("resume"), pauseReason());
+        return;
+    }
+    if (!m_resumeBlockedReason.isEmpty()) {
+        setPauseReason(m_resumeBlockedReason);
+        emit actionRejected(QStringLiteral("resume"), m_resumeBlockedReason);
         return;
     }
     if (m_mode != Pausing && m_mode != Paused)

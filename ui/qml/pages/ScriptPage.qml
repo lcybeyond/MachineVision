@@ -104,7 +104,8 @@ Item {
             // 编辑器行组件：行号侧栏 + 分隔线 + 代码编辑器
             Row {
                 id: editorRow
-                height: codeEdit.contentHeight
+                // 编辑区填满可视高度，点击空白处也能聚焦输入（文本超长时随内容增高）
+                height: Math.max(codeEdit.contentHeight, scrollView.parent.height)
 
                 // 行号侧栏 —— 显示每一行的行号（1-based）
                 Rectangle {
@@ -148,6 +149,7 @@ Item {
                 // 代码编辑器主体 —— 多行纯文本编辑器，支持等宽字体、Tab 缩进和鼠标选中
                 TextEdit {
                     id: codeEdit
+                    objectName: "scriptCodeEdit"
                     ScriptHighlighter {
                         textDocument: codeEdit.textDocument
                         darkMode: Theme.darkMode
@@ -155,7 +157,7 @@ Item {
                     // 宽度取可用宽度减去行号栏宽度与较大值（至少包含右侧 32px 内边距）
                     width: Math.max(scrollView.availableWidth - 49,
                                     contentWidth + 32)
-                    height: contentHeight
+                    height: Math.max(contentHeight, scrollView.parent.height)
                     leftPadding: 16
                     color: Theme.textPrimary
                     font.family: Theme.fontFamilyMono
@@ -164,12 +166,20 @@ Item {
                     // Tab 键缩进距离
                     tabStopDistance: 32
                     selectByMouse: true
+                    focus: root.visible
+                    activeFocusOnTab: true
                     persistentSelection: true
                     wrapMode: TextEdit.NoWrap
                     selectionColor: Theme.selection
                     selectedTextColor: Theme.textOnAccent
                     cursorVisible: true
                     activeFocusOnPress: true
+
+                    // 点击编辑器任意位置时显式抢回焦点，避免页面切换后第一次点击只选中文本/
+                    // 只移动光标但不进入编辑状态。
+                    TapHandler {
+                        onTapped: codeEdit.forceActiveFocus()
+                    }
                 }
             }
         }

@@ -487,7 +487,8 @@ Item {
                     anchors.fill: parent
                     anchors.margins: 14
                     clip: true
-                    contentWidth: detailColumn.width
+                    contentWidth: availableWidth
+                    ScrollBar.horizontal.policy: ScrollBar.AlwaysOff
 
                     ColumnLayout {
                         id: detailColumn
@@ -573,6 +574,8 @@ Item {
 
                         RowLayout {
                             Layout.fillWidth: true
+                            Layout.leftMargin: 4
+                            Layout.rightMargin: 4
                             spacing: 8
 
                             ActionButton {

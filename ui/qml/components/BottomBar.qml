@@ -23,6 +23,47 @@ Item {
         id: sysMonitor
     }
 
+
+    component ResourceMeter: RowLayout {
+        property string title: ""
+        property int percent: 0
+
+        spacing: 5
+        Layout.alignment: Qt.AlignVCenter
+        visible: percent >= 0
+
+        Label {
+            text: title
+            font.pixelSize: 10
+            color: Theme.textMuted
+        }
+        Rectangle {
+            Layout.preferredWidth: 42
+            Layout.preferredHeight: 5
+            radius: 2.5
+            color: Theme.border
+
+            Rectangle {
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                width: parent.width * (percent / 100)
+                radius: 2.5
+                color: percent > 80 ? Theme.danger
+                       : percent > 60 ? Theme.warning : Theme.accent
+                Behavior on width { NumberAnimation { duration: Theme.durationSlow; easing.type: Easing.OutCubic } }
+                Behavior on color { ColorAnimation { duration: Theme.durationSlow } }
+            }
+        }
+        Label {
+            text: percent + "%"
+            font.pixelSize: 10
+            font.weight: Font.DemiBold
+            color: percent > 80 ? Theme.danger
+                   : percent > 60 ? Theme.warning : Theme.textSecondary
+        }
+    }
+
     Component.onCompleted: Logger.setStatus("状态栏初始化完成")
 
     // 状态级别 → 颜色/动画：info 用强调色并呼吸，warning/error 静态醒目
@@ -91,6 +132,7 @@ Item {
                 Layout.preferredHeight: 6
                 radius: 3
                 color: chip.dotColor
+                Behavior on color { ColorAnimation { duration: Theme.durationFast } }
             }
             Label {
                 text: chip.text
@@ -122,51 +164,14 @@ Item {
             anchors.rightMargin: 16
             spacing: Theme.spacingLg
 
-            // ---- 左：内存 ----
+            // ---- 左：CPU / 内存 / 磁盘 ----
             RowLayout {
-                spacing: 8
+                spacing: 12
                 Layout.alignment: Qt.AlignVCenter
 
-                Label {
-                    text: Language.text("内存")
-                    font.pixelSize: 11
-                    color: Theme.textMuted
-                }
-
-                Rectangle {
-                    Layout.preferredWidth: 80
-                    Layout.preferredHeight: 6
-                    radius: 3
-                    color: Theme.border
-
-                    Rectangle {
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: parent.width * (sysMonitor.memoryUsagePercent / 100)
-                        radius: 3
-                        color: {
-                            var mem = sysMonitor.memoryUsagePercent
-                            if (mem > 80) return Theme.danger
-                            if (mem > 60) return Theme.warning
-                            return Theme.accent
-                        }
-                        Behavior on width { NumberAnimation { duration: Theme.durationSlow; easing.type: Easing.OutCubic } }
-                        Behavior on color { ColorAnimation { duration: Theme.durationSlow } }
-                    }
-                }
-
-                Label {
-                    text: sysMonitor.memoryUsagePercent + "%"
-                    font.pixelSize: 11
-                    color: {
-                        var mem = sysMonitor.memoryUsagePercent
-                        if (mem > 80) return Theme.danger
-                        if (mem > 60) return Theme.warning
-                        return Theme.textSecondary
-                    }
-                    font.weight: Font.DemiBold
-                }
+                ResourceMeter { title: "CPU"; percent: sysMonitor.cpuUsagePercent }
+                ResourceMeter { title: Language.text("内存"); percent: sysMonitor.memoryUsagePercent }
+                ResourceMeter { title: Language.text("磁盘"); percent: sysMonitor.diskUsagePercent }
             }
 
             Rectangle {

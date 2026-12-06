@@ -31,6 +31,9 @@ Button {
                                                  : Theme.textSecondary
 
     enabled: available
+    // 按下时轻微回弹，让所有按钮有一致的触感
+    scale: root.down ? 0.975 : 1.0
+    Behavior on scale { NumberAnimation { duration: Theme.durationFast; easing.type: Easing.OutCubic } }
     implicitWidth: contentRow.implicitWidth + (compact ? 20 : 28)
     implicitHeight: compact ? 30 : 34
     Layout.preferredHeight: implicitHeight

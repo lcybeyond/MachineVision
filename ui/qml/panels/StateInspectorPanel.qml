@@ -633,6 +633,8 @@ Rectangle {
                             border.color: transitionRow.transitionId === panel.page.selectedTransitionId
                                           ? Theme.accent : "transparent"
                             border.width: 1
+                            Behavior on color { ColorAnimation { duration: Theme.durationFast } }
+                            Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 
                             MouseArea {
                                 id: transitionHover

@@ -348,6 +348,23 @@ Item {
     }
 
     // 测试与调试用：当前列表行数与名称
+    function connectionIconFor(paramsJson) {
+        var params = {}
+        try { params = JSON.parse(paramsJson) } catch (error) {}
+        switch (String(params.type || "")) {
+        case "camera": return "camera"
+        case "serial":
+        case "modbusRtu": return "serial"
+        case "modbusTcp":
+        case "ethernetip": return "plc"
+        case "opcua": return "opcua"
+        case "mqtt": return "mqtt"
+        case "websocket":
+        case "http": return "web"
+        default: return "network"
+        }
+    }
+
     function connectionRowNames() {
         var names = []
         for (var i = 0; i < connListModel.count; ++i)
@@ -471,16 +488,14 @@ Item {
                             anchors.rightMargin: 8
                             spacing: 6
 
-                            // 连接类型图标 —— 根据参数 JSON 中的 type 字段显示对应图标
-                            Label {
-                                text: {
-                                    var p = {}
-                                    try { p = JSON.parse(connectionRow.paramsJson) } catch (e) {}
-                                    if (p.type === "camera") return "📷"
-                                    if (p.type === "serial") return "🔌"
-                                    return "🌐"
-                                }
-                                font.pixelSize: 12
+                            // 连接类型图标 —— 按协议显示相机/串口/PLC/Web/MQTT/OPC UA 等图标
+                            FluentIcon {
+                                Layout.preferredWidth: 18
+                                Layout.preferredHeight: 18
+                                name: root.connectionIconFor(connectionRow.paramsJson)
+                                color: root.selectedIndex === connectionRow.index
+                                       ? Theme.textOnAccent : Theme.accent
+                                strokeWidth: 1.7
                             }
 
                             // 连接名称，过长时右侧省略

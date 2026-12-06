@@ -350,6 +350,66 @@ Item {
                     ctx.arc(12, 12, 8, -Math.PI / 2, Math.PI * 0.9)
                 })
                 break
+            case "network":
+                strokePath(function() {
+                    ctx.moveTo(7, 11); ctx.lineTo(17, 7)
+                    ctx.moveTo(7, 13); ctx.lineTo(17, 17)
+                })
+                circle(5, 12, 2.2); ctx.stroke()
+                circle(19, 6, 2.2); ctx.stroke()
+                circle(19, 18, 2.2); ctx.stroke()
+                break
+            case "serial":
+                strokePath(function() {
+                    roundedRect(5, 7, 14, 10, 2)
+                    ctx.moveTo(9, 17); ctx.lineTo(9, 20)
+                    ctx.moveTo(12, 17); ctx.lineTo(12, 20)
+                    ctx.moveTo(15, 17); ctx.lineTo(15, 20)
+                    ctx.moveTo(9, 10); ctx.lineTo(9, 13)
+                    ctx.moveTo(12, 10); ctx.lineTo(12, 13)
+                    ctx.moveTo(15, 10); ctx.lineTo(15, 13)
+                })
+                break
+            case "web":
+                strokePath(function() {
+                    circle(12, 12, 8)
+                    ctx.moveTo(4, 12); ctx.lineTo(20, 12)
+                    ctx.moveTo(12, 4)
+                    ctx.bezierCurveTo(7, 8, 7, 16, 12, 20)
+                    ctx.moveTo(12, 4)
+                    ctx.bezierCurveTo(17, 8, 17, 16, 12, 20)
+                })
+                break
+            case "mqtt":
+                strokePath(function() {
+                    roundedRect(4, 5, 16, 11, 2)
+                    ctx.moveTo(8, 16); ctx.lineTo(8, 20); ctx.lineTo(12, 16)
+                })
+                circle(8, 10.5, 0.9); ctx.fill()
+                circle(12, 10.5, 0.9); ctx.fill()
+                circle(16, 10.5, 0.9); ctx.fill()
+                break
+            case "opcua":
+                strokePath(function() {
+                    ctx.moveTo(8, 11); ctx.lineTo(16, 7)
+                    ctx.moveTo(8, 13); ctx.lineTo(16, 17)
+                })
+                circle(5, 12, 2.4); ctx.stroke()
+                circle(19, 6, 2.4); ctx.stroke()
+                circle(19, 18, 2.4); ctx.stroke()
+                break
+            case "plc":
+                strokePath(function() {
+                    roundedRect(5, 6, 14, 12, 2)
+                    ctx.moveTo(9, 6); ctx.lineTo(9, 3)
+                    ctx.moveTo(15, 6); ctx.lineTo(15, 3)
+                    ctx.moveTo(9, 18); ctx.lineTo(9, 21)
+                    ctx.moveTo(15, 18); ctx.lineTo(15, 21)
+                })
+                circle(9, 10.5, 0.9); ctx.fill()
+                circle(12, 10.5, 0.9); ctx.fill()
+                circle(15, 10.5, 0.9); ctx.fill()
+                break
             default:
                 break
             }

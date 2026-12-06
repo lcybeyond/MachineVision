@@ -522,6 +522,8 @@ Item {
                                    : axisHover.containsMouse ? Theme.hover : "transparent"
                             border.width: 1
                             border.color: index === root.selectedAxisIndex ? Theme.accent : Theme.border
+                            Behavior on color { ColorAnimation { duration: Theme.durationFast } }
+                            Behavior on border.color { ColorAnimation { duration: Theme.durationFast } }
 
                             ColumnLayout {
                                 anchors.fill: parent

@@ -21,9 +21,12 @@ Item {
     property bool connectionSource: false
     property bool arrayEnabled: false
     property int arrayPointCount: 0
+    // 拖动时由页面提供吸附函数：返回 { x, y }；null 表示不吸附
+    property var snapPosition: null
 
     signal nodeClicked(string nodeId)
     signal nodeMoved(string nodeId, real x, real y)
+    signal nodeDragFinished()
 
     x: positionX
     y: positionY
@@ -39,6 +42,8 @@ Item {
                      : (root.connectionSource ? Theme.warning
                      : (root.selected ? Theme.accent : Theme.border))
 
+        scale: root.activeState ? 1.015 : 1.0
+        Behavior on scale { NumberAnimation { duration: Theme.durationFast; easing.type: Easing.OutCubic } }
         Behavior on color { ColorAnimation { duration: 120 } }
         Behavior on border.color { ColorAnimation { duration: 120 } }
 
@@ -175,12 +180,25 @@ Item {
                                              startX + dx))
             var nextY = Math.max(0, Math.min(root.parent.height - root.height,
                                              startY + dy))
+            if (root.snapPosition) {
+                var snapped = root.snapPosition(root.nodeId, nextX, nextY)
+                if (snapped) {
+                    nextX = snapped.x
+                    nextY = snapped.y
+                }
+            }
             root.positionX = nextX
             root.positionY = nextY
             root.nodeMoved(root.nodeId, nextX, nextY)
         }
 
-        onReleased: cursorShape = Qt.OpenHandCursor
-        onCanceled: cursorShape = Qt.OpenHandCursor
+        onReleased: {
+            cursorShape = Qt.OpenHandCursor
+            root.nodeDragFinished()
+        }
+        onCanceled: {
+            cursorShape = Qt.OpenHandCursor
+            root.nodeDragFinished()
+        }
     }
 }

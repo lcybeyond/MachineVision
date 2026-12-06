@@ -160,6 +160,19 @@ Item {
                 && startupPage <= 10)
             changeIndex(startupPage)
         initialized = true
+        updateResumeGuard()
+    }
+
+    function updateResumeGuard() {
+        if (!executionController)
+            return
+        if (Logger.errorCount > 0) {
+            executionController.setResumeGuard("存在未处理的错误，请先确认/清空告警再恢复执行")
+        } else if (Logger.warningCount > 0) {
+            executionController.setResumeGuard("存在未确认的警告，请先确认/清空告警再恢复执行")
+        } else {
+            executionController.clearResumeGuard()
+        }
     }
 
     function shutdown() {
@@ -480,6 +493,13 @@ Item {
     // ---------------------------------------------------------------------
 
     Connections {
+        target: Logger
+        function onCountersChanged() {
+            root.updateResumeGuard()
+        }
+    }
+
+    Connections {
         target: runPage
 
         function onModifyScriptMgr(count) {
@@ -505,6 +525,11 @@ Item {
             AuthManager.setSessionBusy(executionController.mode !== 0)
             Logger.setStatus("执行模式：" + executionController.modeText
                              + (reason === "" ? "" : " · " + reason))
+        }
+
+        function onActionRejected(action, reason) {
+            if (action === "resume")
+                Logger.setStatus(reason)
         }
     }
 
