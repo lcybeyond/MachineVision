@@ -1,0 +1,9 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file alias="home.svg">icons/home.svg</file>
+        <file alias="run.svg">icons/run.svg</file>
+        <file alias="pause.svg">icons/pause.svg</file>
+        <file alias="configure.svg">icons/configure.svg</file>
+        <file alias="add.svg">icons/add.svg</file>
+    </qresource>
+</RCC>

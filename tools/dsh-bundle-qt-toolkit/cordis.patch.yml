@@ -1,0 +1,29 @@
+# Qt/C++ 代码导航：clangd 提供 definition / references / hover。
+# 依赖 build/compile_commands.json（根目录有软链接）。
+- insert:
+    - id: lsp
+      name: '@deepseek-ai/dsh-lsp'
+
+    - id: lsp-stdio
+      name: '@deepseek-ai/dsh-lsp-stdio'
+      config:
+        servers:
+          clangd:
+            command: /usr/bin/clangd
+            args:
+              - --background-index
+              - --header-insertion=never
+            extensionToLanguage:
+              '.c': c
+              '.cc': cpp
+              '.cpp': cpp
+              '.cxx': cpp
+              '.h': cpp
+              '.hh': cpp
+              '.hpp': cpp
+              '.hxx': cpp
+              '.m': objective-c
+              '.mm': objective-cpp
+
+    - id: tool-lsp
+      name: '@deepseek-ai/dsh-tool-lsp'

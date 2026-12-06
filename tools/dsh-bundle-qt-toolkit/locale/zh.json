@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Qt 代码导航",
+    "description": "通过 clangd 为本仓库的 C/C++/Objective-C 源码提供跳转定义、查找引用、查找实现和悬停信息。前提是 clangd 能找到 compile_commands.json：构建目录里的那份已软链接到仓库根目录，改动源码或目标后需重新执行带 -DCMAKE_EXPORT_COMPILE_COMMANDS=ON 的 CMake。缺少该文件时 clangd 只能单文件解析，结果会明显变弱。QML 不在本 bundle 范围内，未配置 qmlls。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

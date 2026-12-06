@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Qt code navigation",
+    "description": "Adds go-to-definition, find-references, find-implementations, and hover for this repository's C, C++, and Objective-C sources through clangd. Requires a compile_commands.json that clangd can find: the build directory's file is linked at the repository root, so re-run CMake with -DCMAKE_EXPORT_COMPILE_COMMANDS=ON after changing sources or targets. Without it, clangd parses each file alone and answers get weaker. QML is not covered here; qmlls is not configured by this bundle.",
+    "detail": "docs/DETAIL.md"
+  }
+}

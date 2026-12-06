@@ -1,0 +1,70 @@
+{
+  "version": 2,
+  "skills": {
+    "qt-canvas2d": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "503833b4a16e7b111b3bc74a0fbc745517fc1573c445e9da70414b5c02a7b0f9"
+    },
+    "qt-cmake-project": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "67af5e81ad606acd192030288f5f3cf442899e669fb921bed2dc50c7f42c6658"
+    },
+    "qt-cpp-docs": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "89eb628852f91cff77d2722ce0cde6abfcc26b79c67a865ff4a4401dcfe3d164"
+    },
+    "qt-cpp-review": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "1a24c3bb4bbb001b3afe315d0eb38d987f7840e01a5a302c1c12a4d7d434aaf4"
+    },
+    "qt-figma-component-generation": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "6c1278b7c977c4d06dfd63ddcac36b57937a9c66b30f950f33d8a6ac4c96edeb"
+    },
+    "qt-figma-token-extraction": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "1ddae40a9ee84b8261819b3d289938506c9a46601a01e83ba5823fd1c9266cde"
+    },
+    "qt-qml": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "784148bfd5e8d913fddc4e145d9e1fcfbf1073ce4f006b77b7b87128060642ea"
+    },
+    "qt-qml-docs": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "658aeefff0049e65c008a1681e3b431a50085a7c3773f8e08149f40ca3f0c894"
+    },
+    "qt-qml-profiler": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "c7e4167e692ba84806ab594e9638656061c56809ce3278e1dc39eff292230603"
+    },
+    "qt-qml-review": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "e82bb295cd26ea46edc9870ab91da9d8a08022565ffe841db21b4ba5676125ea"
+    },
+    "qt-qml-test": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "3e183bf2675d05839ffc08bddcc52919ed2bafe81b97b80c6d061fd6192d4f1e"
+    },
+    "qt-qml-test-run": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "685e9959d3edcf758b9de6f5d1bbcab3f21c109e3fad92711fe47af97cfdc2c9"
+    },
+    "qt-ui-design": {
+      "source": "../../../../tmp/agent-skills-src",
+      "sourceType": "local",
+      "computedHash": "c02290b0ce78e4fae27b7c514bc725508b6b6a0313a0ba28289b34f767c89c61"
+    }
+  }
+}

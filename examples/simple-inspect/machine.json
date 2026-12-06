@@ -1,0 +1,109 @@
+{
+  "version": 6,
+  "name": "单轴取图检测（IO 启动 + Modbus 回传）",
+  "initialState": "wait",
+  "states": [
+    {
+      "id": "wait",
+      "title": "等待启动",
+      "x": 80,
+      "y": 80,
+      "entryAction": "var lastOk = getResult(\"inspectionOk\") === true\nvar lastMean = Number(getResult(\"grayMean\"))\nsetResult(\"inspectionOk\", false)\nif (lastMean >= 0 && getResult(\"grayMean\") !== undefined) {\n    setStatus(\"等待启动按钮 · 上次灰度均值: \" + lastMean.toFixed(2)\n              + (lastOk ? \" OK\" : \" NG\"))\n} else {\n    setStatus(\"等待启动按钮\")\n}\nlog(\"等待启动按钮：IO start（modbus1 寄存器 0 bit0）或状态机页发送事件 start\")",
+      "exitAction": ""
+    },
+    {
+      "id": "move",
+      "title": "前往拍照位",
+      "x": 340,
+      "y": 80,
+      "entryAction": "moveToPoint(\"photo\")\nsetResult(\"photoPosition\", motionPositions()[\"X\"])\nlog(\"拍照位 X: \" + motionPositions()[\"X\"])\nraiseEvent(\"moved\")",
+      "exitAction": ""
+    },
+    {
+      "id": "inspect",
+      "title": "拍照检测",
+      "x": 600,
+      "y": 80,
+      "entryAction": "var image = capture(\"camera1\")\nif (!image || image.data === undefined) {\n    setResult(\"grayMean\", -1)\n    setResult(\"inspectionOk\", false)\n    setVerdict(\"ng\")\n    setStatus(\"采图失败 · NG\")\n} else {\n    var data = image.data\n    var pixelCount = image.width * image.height\n    var sum = 0\n    for (var i = 0; i < data.length; i += 4)\n        sum += data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114\n    var grayMean = pixelCount > 0 ? sum / pixelCount : 0\n    var ok = grayMean > 20\n    setResult(\"grayMean\", grayMean)\n    setResult(\"inspectionOk\", ok)\n    setResult(\"imageWidth\", image.width)\n    setResult(\"imageHeight\", image.height)\n    setVerdict(ok ? \"ok\" : \"ng\")\n    addInspectionItem(\"灰度均值\", grayMean.toFixed(2), \"\", ok)\n    setStatus(\"灰度均值: \" + grayMean.toFixed(2) + (ok ? \" · OK\" : \" · NG\"))\n    log(\"灰度均值: \" + grayMean.toFixed(2) + (ok ? \" · OK\" : \" · NG\"))\n}\nraiseEvent(\"inspected\")",
+      "exitAction": ""
+    },
+    {
+      "id": "report",
+      "title": "回传结果",
+      "x": 860,
+      "y": 80,
+      "entryAction": "var ok = getResult(\"inspectionOk\") === true\nvar mean = Number(getResult(\"grayMean\"))\nif (mean < 0) mean = 0\n// Modbus TCP 回传：400 = 判定（1 OK / 0 NG），401 = 灰度均值（取整）\nwriteRegs(\"modbus1\", 400, [ok ? 1 : 0, Math.round(mean)])\nsetResult(\"reportedVerdict\", ok ? \"ok\" : \"ng\")\nsetStatus(\"结果已回传 modbus1[400]=\" + (ok ? 1 : 0) + \" [401]=\" + Math.round(mean))\nlog(\"结果已回传 modbus1[400]=\" + (ok ? 1 : 0) + \" [401]=\" + Math.round(mean))\nraiseEvent(\"reported\")",
+      "exitAction": ""
+    },
+    {
+      "id": "home",
+      "title": "返回原点",
+      "x": 340,
+      "y": 300,
+      "entryAction": "moveToPoint(\"home\")\nsetResult(\"homePosition\", motionPositions()[\"X\"])\nlog(\"回原点 X: \" + motionPositions()[\"X\"])\nraiseEvent(\"homed\")",
+      "exitAction": ""
+    }
+  ],
+  "transitions": [
+    {
+      "id": "transition1",
+      "from": "wait",
+      "to": "move",
+      "event": "start",
+      "condition": "",
+      "action": "",
+      "routeOffset": 0
+    },
+    {
+      "id": "transition2",
+      "from": "move",
+      "to": "inspect",
+      "event": "moved",
+      "condition": "",
+      "action": "",
+      "routeOffset": 0
+    },
+    {
+      "id": "transition3",
+      "from": "inspect",
+      "to": "report",
+      "event": "inspected",
+      "condition": "",
+      "action": "",
+      "routeOffset": 0
+    },
+    {
+      "id": "transition4",
+      "from": "report",
+      "to": "home",
+      "event": "reported",
+      "condition": "",
+      "action": "",
+      "routeOffset": 0
+    },
+    {
+      "id": "transition5",
+      "from": "home",
+      "to": "wait",
+      "event": "homed",
+      "condition": "",
+      "action": "",
+      "routeOffset": 0
+    }
+  ],
+  "ioSignals": [
+    {
+      "id": "start_button",
+      "name": "启动按钮",
+      "connection": "modbus1",
+      "semantic": "start",
+      "address": 0,
+      "bit": 0,
+      "activeHigh": true,
+      "enabled": true,
+      "autoResume": true,
+      "eventName": "start",
+      "autoReset": true
+    }
+  ]
+}

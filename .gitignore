@@ -54,3 +54,21 @@ compile_commands.json
 *_qmlcache.qrc
 
 build/
+
+# clangd 索引缓存
+.cache/
+
+# 运行日志
+Logs/
+
+# DSH bundle 打包产物
+tools/dist/
+
+# 测试与设备模拟器源码（仅本地使用，不提交）
+/tests/
+/tools/device-simulator/
+/cmake/Tests.cmake
+/cmake/DeviceSimulator.cmake
+
+# macOS
+.DS_Store
