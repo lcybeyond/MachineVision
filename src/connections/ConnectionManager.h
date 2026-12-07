@@ -17,6 +17,8 @@ class ConnectionManager : public QObject
     Q_PROPERTY(QVariantList connections READ connections NOTIFY connectionsChanged)
     // 最近一次创建连接的失败原因（参数非法/名称重复）
     Q_PROPERTY(QString lastError READ lastError NOTIFY lastErrorChanged)
+    // 当前构建是否包含 OPC UA / EtherNet-IP 支持
+    Q_PROPERTY(bool industrialProtocolsEnabled READ industrialProtocolsEnabled CONSTANT)
     // 注册为 QML 可用元素
     QML_ELEMENT
 
@@ -31,6 +33,13 @@ public:
     QVariantList connections() const;
     // 最近一次创建连接的失败原因
     QString lastError() const { return m_lastError; }
+    static bool industrialProtocolsEnabled() {
+#ifdef MACHINEVISION_WITH_INDUSTRIAL_PROTOCOLS
+        return true;
+#else
+        return false;
+#endif
+    }
     // 只校验参数是否合法，返回空字符串表示通过；不创建任何对象
     Q_INVOKABLE QString validateParameters(const QString &type,
                                            const QVariantMap &params) const;

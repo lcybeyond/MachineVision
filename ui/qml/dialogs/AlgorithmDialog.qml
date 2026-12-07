@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import com.lcy.algorithmManager
 import "../components"
+pragma ComponentBehavior: Bound
 
 // 算法脚本编辑对话框 —— 以弹窗形式提供算法脚本的编辑、保存和执行功能
 // 支持加载/保存脚本文件，内置代码编辑器，可运行和停止脚本

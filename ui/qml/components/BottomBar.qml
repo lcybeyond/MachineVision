@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import com.lcy.systemMonitor
 import com.lcy.algorithmManager
 import com.lcy.authManager
+pragma ComponentBehavior: Bound
 
 // 底部状态栏 —— 左侧系统资源，中间应用状态（级别色点 + 最近状态文本），
 // 右侧关键状态摘要（用户 / 生产数据 / 状态机）与版本号。
@@ -25,6 +26,7 @@ Item {
 
 
     component ResourceMeter: RowLayout {
+        id: meter
         property string title: ""
         property int percent: 0
 
@@ -33,7 +35,7 @@ Item {
         visible: percent >= 0
 
         Label {
-            text: title
+            text: meter.title
             font.pixelSize: 10
             color: Theme.textMuted
         }
@@ -47,20 +49,20 @@ Item {
                 anchors.left: parent.left
                 anchors.top: parent.top
                 anchors.bottom: parent.bottom
-                width: parent.width * (percent / 100)
+                width: parent.width * (meter.percent / 100)
                 radius: 2.5
-                color: percent > 80 ? Theme.danger
-                       : percent > 60 ? Theme.warning : Theme.accent
+                color: meter.percent > 80 ? Theme.danger
+                       : meter.percent > 60 ? Theme.warning : Theme.accent
                 Behavior on width { NumberAnimation { duration: Theme.durationSlow; easing.type: Easing.OutCubic } }
                 Behavior on color { ColorAnimation { duration: Theme.durationSlow } }
             }
         }
         Label {
-            text: percent + "%"
+            text: meter.percent + "%"
             font.pixelSize: 10
             font.weight: Font.DemiBold
-            color: percent > 80 ? Theme.danger
-                   : percent > 60 ? Theme.warning : Theme.textSecondary
+            color: meter.percent > 80 ? Theme.danger
+                   : meter.percent > 60 ? Theme.warning : Theme.textSecondary
         }
     }
 
@@ -271,9 +273,9 @@ Item {
                             : root.databaseConnected ? Language.text("数据库已连接")
                             : root.databaseConnecting ? Language.text("数据库连接中")
                             : Language.text("数据库离线")
-                    tooltip: productionStore
-                             ? (productionStore.statusText || "") + (productionStore.lastError
-                                ? "\n" + productionStore.lastError : "")
+                    tooltip: root.productionStore
+                             ? (root.productionStore.statusText || "") + (root.productionStore.lastError
+                                ? "\n" + root.productionStore.lastError : "")
                              : Language.text("生产数据未启用")
                 }
 

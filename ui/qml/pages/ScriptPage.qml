@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import com.lcy.algorithmManager
 import "../components"
 import "../dialogs"
+pragma ComponentBehavior: Bound
 
 // 全局脚本编辑器 —— 提供一个带行号的代码编辑器，用于编写和执行全局 JavaScript 脚本
 // 包含工具栏（标题 + 执行按钮）和代码编辑区域（行号侧栏 + 编辑器主体）
@@ -77,8 +78,8 @@ Item {
                     iconName: "run"
                     label: Language.text("执行")
                     onClicked: {
-                        if (scriptEngine)
-                            scriptEngine.evaluate(codeEdit.text)
+                        if (root.scriptEngine)
+                            root.scriptEngine.evaluate(codeEdit.text)
                     }
                 }
             }
@@ -123,6 +124,7 @@ Item {
                             model: Math.max(codeEdit.lineCount, 1)
 
                             Label {
+                                required property int index
                                 width: 36
                                 // 行高与编辑器一致：固定 20 会在十几行后逐行错位
                                 height: codeEdit.lineCount > 0

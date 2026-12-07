@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import com.lcy.language
 import com.lcy.theme
+pragma ComponentBehavior: Bound
 
 // 状态机 IO 输出映射：状态进入时写激活值，离开时写复位值。
 // 目前支持 Modbus holding/coil、OPC UA node、EtherNet/IP tag。
@@ -129,6 +130,7 @@ Popup {
                 Repeater {
                     model: outputModel
                     Rectangle {
+                        id: outputRow
                         required property int index
                         required property string outputId
                         required property string stateId
@@ -159,38 +161,38 @@ Popup {
                                     Layout.preferredWidth: 150
                                     compact: true
                                     model: root.stateOptions
-                                    currentIndex: Math.max(0, root.stateOptions.indexOf(stateId))
-                                    onActivated: outputModel.setProperty(index, "stateId", currentText)
+                                    currentIndex: Math.max(0, root.stateOptions.indexOf(outputRow.stateId))
+                                    onActivated: outputModel.setProperty(outputRow.index, "stateId", currentText)
                                 }
                                 FluentComboBox {
                                     Layout.preferredWidth: 130
                                     compact: true
                                     model: root.connectionOptions
-                                    currentIndex: Math.max(0, root.connectionOptions.indexOf(connection))
-                                    onActivated: outputModel.setProperty(index, "connection", currentText)
+                                    currentIndex: Math.max(0, root.connectionOptions.indexOf(outputRow.connection))
+                                    onActivated: outputModel.setProperty(outputRow.index, "connection", currentText)
                                 }
                                 FluentComboBox {
                                     Layout.preferredWidth: 120
                                     compact: true
                                     model: ["holding", "coil", "opcua", "ethernetip"]
-                                    currentIndex: Math.max(0, ["holding", "coil", "opcua", "ethernetip"].indexOf(region))
-                                    onActivated: outputModel.setProperty(index, "region", currentText)
+                                    currentIndex: Math.max(0, ["holding", "coil", "opcua", "ethernetip"].indexOf(outputRow.region))
+                                    onActivated: outputModel.setProperty(outputRow.index, "region", currentText)
                                 }
                                 FluentTextField {
                                     Layout.fillWidth: true
                                     Layout.minimumWidth: 110
                                     Layout.preferredHeight: 28
                                     compact: true
-                                    text: target
+                                    text: outputRow.target
                                     placeholderText: Language.text("地址/节点/tag")
-                                    onTextEdited: outputModel.setProperty(index, "target", text)
+                                    onTextEdited: outputModel.setProperty(outputRow.index, "target", text)
                                 }
                                 FluentButton {
                                     Layout.preferredWidth: 30
                                     compact: true
                                     kind: "subtle"
                                     iconName: "close"
-                                    onClicked: outputModel.remove(index)
+                                    onClicked: outputModel.remove(outputRow.index)
                                 }
                             }
 
@@ -202,16 +204,16 @@ Popup {
                                     Layout.preferredWidth: 100
                                     Layout.preferredHeight: 26
                                     compact: true
-                                    text: activeValue
-                                    onTextEdited: outputModel.setProperty(index, "activeValue", text)
+                                    text: outputRow.activeValue
+                                    onTextEdited: outputModel.setProperty(outputRow.index, "activeValue", text)
                                 }
                                 Label { text: Language.text("复位值"); color: Theme.textSecondary; font.pixelSize: 9 }
                                 FluentTextField {
                                     Layout.preferredWidth: 100
                                     Layout.preferredHeight: 26
                                     compact: true
-                                    text: inactiveValue
-                                    onTextEdited: outputModel.setProperty(index, "inactiveValue", text)
+                                    text: outputRow.inactiveValue
+                                    onTextEdited: outputModel.setProperty(outputRow.index, "inactiveValue", text)
                                 }
                                 Item { Layout.fillWidth: true }
                             }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import com.lcy.theme
+pragma ComponentBehavior: Bound
 
 // Fluent radio button: 20px circular indicator, accent fill when checked,
 // two-tone focus ring for keyboard navigation.

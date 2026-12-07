@@ -15,6 +15,7 @@ import com.lcy.theme
 import "pages"
 import "./logic/Focus.js" as Focus
 import "./logic/ApplicationConfig.js" as AppConfig
+pragma ComponentBehavior: Bound
 
 Item {
     id: root
@@ -30,6 +31,10 @@ Item {
     readonly property var stateMachineRunnerRef: stateMachineRunner
     readonly property var inspectionResultStoreRef: inspectionResultStore
     property bool initialized: false
+    property int startupPage: -1
+    // 本轮运行开始时的告警计数；只拦截本轮运行产生的告警/错误
+    property int runStartErrorCount: 0
+    property int runStartWarningCount: 0
     property bool shutdownDone: false
     property real pageEnterOffset: 0
 
@@ -156,8 +161,7 @@ Item {
     Component.onCompleted: {
         initializeDefaults()
         // 仅应用主程序注入 startupPage（测试/截图工具没有该属性）
-        if (typeof startupPage !== "undefined" && startupPage >= 0
-                && startupPage <= 10)
+        if (startupPage >= 0 && startupPage <= 10)
             changeIndex(startupPage)
         initialized = true
         updateResumeGuard()
@@ -166,10 +170,17 @@ Item {
     function updateResumeGuard() {
         if (!executionController)
             return
-        if (Logger.errorCount > 0) {
-            executionController.setResumeGuard("存在未处理的错误，请先确认/清空告警再恢复执行")
-        } else if (Logger.warningCount > 0) {
-            executionController.setResumeGuard("存在未确认的警告，请先确认/清空告警再恢复执行")
+        // 告警被清空后重新建立基线，之后新产生的告警仍然会拦截恢复
+        if (Logger.errorCount === 0 && Logger.warningCount === 0) {
+            runStartErrorCount = 0
+            runStartWarningCount = 0
+        }
+        var newErrors = Logger.errorCount - root.runStartErrorCount
+        var newWarnings = Logger.warningCount - root.runStartWarningCount
+        if (newErrors > 0) {
+            executionController.setResumeGuard("本轮运行存在未处理的错误，请先确认/清空告警再恢复执行")
+        } else if (newWarnings > 0) {
+            executionController.setResumeGuard("本轮运行存在未确认的警告，请先确认/清空告警再恢复执行")
         } else {
             executionController.clearResumeGuard()
         }
@@ -198,10 +209,9 @@ Item {
         if (contentLayout.currentIndex === index)
             return
         // 先清掉旧页面的焦点，否则隐藏页面里的输入框仍会接收键盘输入
-        // 先清掉旧页面的焦点，否则隐藏页面里的输入框仍会接收键盘输入
         Focus.clearActiveFocus(contentLayout.Window.window)
         // 页面切换：先淡出/下移，再切换内容并淡入上移；只做短时过渡，不阻塞操作
-        contentLayout.opacity = 0
+        pageContainer.opacity = 0
         root.pageEnterOffset = 8
         contentLayout.currentIndex = index
         pageEnterAnimation.restart()
@@ -210,7 +220,7 @@ Item {
     ParallelAnimation {
         id: pageEnterAnimation
         NumberAnimation {
-            target: contentLayout
+            target: pageContainer
             property: "opacity"
             to: 1
             duration: Theme.durationNormal
@@ -375,12 +385,16 @@ Item {
     // Pages
     // ---------------------------------------------------------------------
 
-    StackLayout {
-        id: contentLayout
+    Item {
+        id: pageContainer
         anchors.fill: parent
         opacity: 1
         transform: Translate { y: root.pageEnterOffset }
-        currentIndex: 0
+
+        StackLayout {
+            id: contentLayout
+            anchors.fill: parent
+            currentIndex: 0
 
         RunPage {
             id: runPage
@@ -486,6 +500,7 @@ Item {
             Layout.fillHeight: true
         }
 
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -535,6 +550,14 @@ Item {
 
     Connections {
         target: stateMachineRunner
+
+        function onRunningChanged() {
+            if (stateMachineRunner.running) {
+                root.runStartErrorCount = Logger.errorCount
+                root.runStartWarningCount = Logger.warningCount
+                root.updateResumeGuard()
+            }
+        }
 
         function onLogMessage(message) {
             Logger.append(message)

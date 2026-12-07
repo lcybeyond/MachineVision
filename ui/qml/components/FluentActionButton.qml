@@ -1,5 +1,6 @@
 import QtQuick
 import com.lcy.theme
+pragma ComponentBehavior: Bound
 
 // 页面内联按钮的共享实现：primary/danger 语义映射到 FluentButton 的 kind。
 // 各页面只声明自己的差异化部分（如 available 条件），不再各自复制一份。

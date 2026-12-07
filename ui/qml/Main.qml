@@ -7,6 +7,7 @@ import com.lcy.authManager
 import com.lcy.algorithmManager
 import "components"
 import "pages"
+pragma ComponentBehavior: Bound
 
 ApplicationWindow {
     id: root
@@ -44,6 +45,10 @@ ApplicationWindow {
     property real startupProgress: 0
     property string startupStatus: Language.text("正在加载主题与配置...")
     property int startupTicks: 0
+    readonly property bool workspaceReady: !workspaceVisible
+                                             || (workspaceLoader.status === Loader.Ready
+                                                 && workspaceMainContent !== null
+                                                 && workspaceMainContent.initialized === true)
 
     // 关闭时先展示资源回收进度，清理完再退出
     property bool shutdownStarted: false
@@ -51,8 +56,8 @@ ApplicationWindow {
     property bool shutdownCleanupDone: false
     property real shutdownProgress: 0
     property string shutdownStatus: Language.text("正在停止 IO 轮询...")
-    readonly property var workspaceMainContent: workspaceLoader.item
-                                                ? workspaceLoader.item.mainContentRef : null
+    // 工作区组件初始化后注入主内容对象，退出时用于回收资源
+    property var workspaceMainContent: null
 
     function cleanupResources() {
         if (shutdownCleanupDone)
@@ -72,28 +77,23 @@ ApplicationWindow {
         running: !root.startupDone
         onTriggered: {
             root.startupTicks += 1
-            if (root.startupProgress < 0.12) {
-                root.startupProgress = 0.12
-                root.startupStatus = Language.text("正在加载主题与配置...")
-            } else if (root.startupProgress < 0.32) {
-                root.startupProgress = 0.32
-                root.startupStatus = Language.text("正在加载界面资源...")
-            } else if (root.startupProgress < 0.56) {
-                root.startupProgress = 0.56
-                root.startupStatus = Language.text("正在初始化管理器与脚本引擎...")
-            } else if (root.startupProgress < 0.78) {
-                root.startupProgress = 0.78
-                root.startupStatus = Language.text("正在恢复运行状态...")
-            } else if (root.workspaceVisible && workspaceLoader.status !== Loader.Ready
-                       && root.startupTicks < 60) {
-                root.startupProgress = Math.max(root.startupProgress, 0.9)
-                root.startupStatus = Language.text("正在构建工作区...")
-            } else if (root.startupProgress < 0.98) {
-                root.startupProgress = 0.98
-                root.startupStatus = Language.text("正在准备就绪...")
-            } else {
-                root.startupProgress = 1
-                root.startupStatus = Language.text("就绪")
+            if (root.workspaceVisible && !root.workspaceReady) {
+                root.startupProgress = Math.min(0.9, root.startupProgress + 0.06)
+                root.startupStatus = workspaceLoader.status !== Loader.Ready
+                        ? Language.text("正在构建工作区...")
+                        : Language.text("正在初始化管理器与脚本引擎...")
+                // 初始化异常缓慢时也保留可见进度，不阻塞界面
+                if (root.startupTicks > 100)
+                    root.startupStatus = Language.text("正在等待工作区初始化...")
+                return
+            }
+            // 工作区已就绪（或未登录，无需构建工作区）时完成
+            root.startupProgress = Math.min(1, root.startupProgress + 0.3)
+            root.startupStatus = root.startupProgress >= 1
+                    ? Language.text("就绪")
+                    : Language.text("正在准备就绪...")
+            if (root.startupProgress >= 1) {
+                startupTimer.stop()
                 startupFinishTimer.start()
             }
         }
@@ -156,6 +156,12 @@ ApplicationWindow {
             anchors.fill: parent
             spacing: 0
             property alias mainContentRef: mainContent
+
+            Component.onCompleted: root.workspaceMainContent = mainContent
+            Component.onDestruction: {
+                if (root.workspaceMainContent === mainContent)
+                    root.workspaceMainContent = null
+            }
 
             TopBar {
                 id: topBar

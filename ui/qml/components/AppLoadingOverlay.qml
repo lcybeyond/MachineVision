@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import com.lcy.theme
-import com.lcy.language
+pragma ComponentBehavior: Bound
 
 // 启动/退出遮罩：显示进度环、状态文字和进度条。
 // 启动时盖在登录页/工作区上方，关闭时作为资源回收提示。
@@ -31,8 +31,8 @@ Item {
 
         Rectangle {
             Layout.alignment: Qt.AlignHCenter
-            width: 56
-            height: 56
+            Layout.preferredWidth: 56
+            Layout.preferredHeight: 56
             radius: 14
             color: Theme.accent
 

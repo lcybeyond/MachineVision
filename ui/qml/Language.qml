@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import com.lcy.algorithmManager
+pragma ComponentBehavior: Bound
 
 QtObject {
     id: root
@@ -170,6 +171,7 @@ QtObject {
         "正在初始化管理器与脚本引擎...": "Initializing managers and script engines...",
         "正在恢复运行状态...": "Restoring runtime state...",
         "正在构建工作区...": "Building workspace...",
+        "正在等待工作区初始化...": "Waiting for workspace initialization...",
         "正在准备就绪...": "Finishing startup...",
         "正在停止 IO 轮询...": "Stopping IO polling...",
         "正在停止状态机与执行器...": "Stopping state machine and executor...",

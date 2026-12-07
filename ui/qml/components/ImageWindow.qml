@@ -11,6 +11,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import com.lcy.algorithmManager
 import "../dialogs"
+pragma ComponentBehavior: Bound
 
 Item {
     id: root
@@ -25,7 +26,7 @@ Item {
 
     // 组件初始化完成时记录日志
     Component.onCompleted: Logger.setStatus("图像窗口 "
-                                            + (windowIndex !== null ? windowIndex + 1 : "")
+                                            + (root.windowIndex !== null ? root.windowIndex + 1 : "")
                                             + " 初始化完成")
 
     // 卡片背景容器，提供圆角和边框样式
@@ -64,7 +65,7 @@ Item {
 
                 Label {
                     anchors.centerIn: parent
-                    text: windowIndex !== null ? windowIndex + 1 : ""
+                    text: root.windowIndex !== null ? root.windowIndex + 1 : ""
                     font.pixelSize: 11
                     font.weight: Font.DemiBold
                     color: Theme.textSecondary
@@ -104,6 +105,7 @@ Item {
                 Repeater {
                     model: 12
                     Rectangle {
+                        required property int index
                         x: (index % 4) * (imageArea.width / 4)
                         y: Math.floor(index / 4) * (imageArea.height / 3)
                         width: imageArea.width / 4
@@ -136,8 +138,8 @@ Item {
                     objectName: "resultImage"
                     anchors.fill: parent
                     source: {
-                        if (windowScriptEngine && windowScriptEngine.resultImageUrl) {
-                            var p = windowScriptEngine.resultImageUrl
+                        if (root.windowScriptEngine && root.windowScriptEngine.resultImageUrl) {
+                            var p = root.windowScriptEngine.resultImageUrl
                             // 确保路径以 file:// 协议开头
                             if (p.startsWith("/")) return "file://" + p
                             return "file:///" + p
@@ -150,17 +152,17 @@ Item {
                     // 按窗口显示尺寸解码，避免 4K 原图整张上传纹理
                     sourceSize.width: Math.max(1, Math.round(width))
                     sourceSize.height: Math.max(1, Math.round(height))
-                    visible: source != ""
+                    visible: source !== ""
                 }
 
                 // 无图像 / 加载失败时的占位提示
                 Label {
                     anchors.centerIn: parent
-                    text: image.source == "" ? Language.text("无图像")
+                    text: image.source === "" ? Language.text("无图像")
                           : image.status === Image.Error ? Language.text("图像加载失败") : ""
                     font.pixelSize: 13
                     color: image.status === Image.Error ? Theme.danger : Theme.textMuted
-                    visible: image.source == "" || image.status === Image.Error
+                    visible: image.source === "" || image.status === Image.Error
                 }
             }
 
@@ -223,23 +225,23 @@ Item {
             radius: Theme.controlRadius
 
             // 从脚本引擎获取当前检测结果
-            property string verdict: (windowScriptEngine && windowScriptEngine.verdict)
-                                     ? windowScriptEngine.verdict : ""
+            property string verdict: (root.windowScriptEngine && root.windowScriptEngine.verdict)
+                                     ? root.windowScriptEngine.verdict : ""
             // 脚本可能返回 ok/OK/ng/NG：统一小写后再比较
             readonly property string normalizedVerdict: String(verdict || "").toLowerCase()
 
             // 背景色随检测结果变化：ok 绿色调，ng 红色调，默认暗色调
             color: {
-                if (normalizedVerdict === "ok") return Theme.successSoft
-                if (normalizedVerdict === "ng") return Theme.dangerSoft
+                if (statusBar.normalizedVerdict === "ok") return Theme.successSoft
+                if (statusBar.normalizedVerdict === "ng") return Theme.dangerSoft
                 return Theme.border
             }
             Behavior on color { ColorAnimation { duration: Theme.durationSlow } }
 
             // 边框颜色与背景色主题对应
             border.color: {
-                if (normalizedVerdict === "ok") return Theme.success
-                if (normalizedVerdict === "ng") return Theme.danger
+                if (statusBar.normalizedVerdict === "ok") return Theme.success
+                if (statusBar.normalizedVerdict === "ng") return Theme.danger
                 return Theme.border
             }
             border.width: 1
@@ -251,8 +253,8 @@ Item {
 
                 // 状态圆点指示器，有结果时闪烁动画
                 Rectangle {
-                    width: 8
-                    height: 8
+                    Layout.preferredWidth: 8
+                    Layout.preferredHeight: 8
                     radius: 4
                     color: {
                         if (statusBar.normalizedVerdict === "ok") return Theme.success
@@ -293,7 +295,7 @@ Item {
 
             // 监听脚本引擎的 verdict 变化，触发脉冲动画
             Connections {
-                target: windowScriptEngine
+                target: root.windowScriptEngine
                 function onVerdictChanged() {
                     pulseAnim.from = 1.03
                     pulseAnim.to = 1.0
@@ -333,7 +335,7 @@ Item {
     // 算法参数配置对话框
     AlgorithmDialog {
         id: algorithmDialog
-        scriptEngine: windowScriptEngine
-        currentIndex: windowIndex
+        scriptEngine: root.windowScriptEngine
+        currentIndex: root.windowIndex
     }
 }

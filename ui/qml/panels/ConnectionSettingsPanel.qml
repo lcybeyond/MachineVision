@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import com.lcy.algorithmManager
 import "../components"
+pragma ComponentBehavior: Bound
 
 // 连接配置面板 —— 用于配置单个连接的参数
 // 支持三种连接类型：串口通信、Modbus TCP 和相机
@@ -18,6 +19,8 @@ Rectangle {
 
     // 连接管理器对象，负责创建、管理和销毁连接实例
     property var connMgr: null
+    readonly property bool industrialProtocolsEnabled: connMgr
+                                                       ? connMgr.industrialProtocolsEnabled : true
     // 相机管理器对象，负责创建、管理和销毁相机实例
     property var cameraMgr: null
     // 当前连接在列表中的索引
@@ -83,7 +86,7 @@ Rectangle {
     // 保存当前配置：先校验参数与文件名，再写盘，最后才替换运行时连接；
     // 任一步失败都不会改动已有连接，也不会留下半套状态
     function applySettings() {
-        var name = normalizedFileName()
+        var name = root.normalizedFileName()
         if (name === "") {
             Logger.setStatus(Language.text("配置文件名不能为空，且不能包含路径分隔符"))
             return false
@@ -200,9 +203,14 @@ Rectangle {
     // 从参数对象加载配置到 UI 表单，支持串口、Modbus TCP 和相机三种类型
     function loadParams(params) {
         if (!params || !params.type) return
+        if (!industrialProtocolsEnabled
+                && (params.type === "opcua" || params.type === "ethernetip")) {
+            resetParams()
+            return
+        }
         autoConnect = params.autoConnect === true
         if (params.type === "serial") {
-            connectionType = "serial"
+            root.connectionType = "serial"
             tabBar.currentIndex = 0
             root.refreshSerialPorts(params.port)
             portNameField.currentIndex = Math.max(0, portNameField.find(params.port))
@@ -211,7 +219,7 @@ Rectangle {
             stopBitsBox.currentIndex = stopBitsBox.find(params.stopBits)
             parityBox.currentIndex = parityBox.find(params.parity)
         } else if (params.type === "modbusRtu") {
-            connectionType = "modbusRtu"
+            root.connectionType = "modbusRtu"
             tabBar.currentIndex = 1
             root.refreshSerialPorts(params.port)
             portNameField.currentIndex = Math.max(0, portNameField.find(params.port))
@@ -221,41 +229,41 @@ Rectangle {
             parityBox.currentIndex = parityBox.find(params.parity)
             rtuSlaveIdBox.value = params.slaveId || 1
         } else if (params.type === "modbusTcp") {
-            connectionType = "modbusTcp"
+            root.connectionType = "modbusTcp"
             tabBar.currentIndex = 2
             ipField.text = params.ip || "127.0.0.1"
             tcpPortBox.value = params.port || 502
             slaveIdBox.value = params.slaveId || 1
         } else if (params.type === "tcp") {
-            connectionType = "tcp"
+            root.connectionType = "tcp"
             tabBar.currentIndex = 4
             tcpClientIpField.text = params.ip || "127.0.0.1"
             tcpClientPortBox.value = params.port || 9000
             tcpAutoReconnectSwitch.checked = params.autoReconnect === true
         } else if (params.type === "udp") {
-            connectionType = "udp"
+            root.connectionType = "udp"
             tabBar.currentIndex = 5
             udpTargetIpField.text = params.targetIp || "127.0.0.1"
             udpTargetPortBox.value = params.targetPort || 9001
             udpLocalPortBox.value = params.localPort || 0
         } else if (params.type === "websocket") {
-            connectionType = "websocket"
+            root.connectionType = "websocket"
             tabBar.currentIndex = 6
             wsUrlField.text = params.url || "ws://127.0.0.1:8080"
             wsAutoReconnectSwitch.checked = params.autoReconnect === true
         } else if (params.type === "opcua") {
-            connectionType = "opcua"; tabBar.currentIndex = 7
+            root.connectionType = "opcua"; tabBar.currentIndex = 7
             opcEndpointField.text = params.endpoint || "opc.tcp://127.0.0.1:4840"
             opcUsernameField.text = params.username || ""
             opcPasswordField.text = params.password || ""
         } else if (params.type === "ethernetip") {
-            connectionType = "ethernetip"; tabBar.currentIndex = 8
+            root.connectionType = "ethernetip"; tabBar.currentIndex = 8
             eipGatewayField.text = params.gateway || "192.168.1.10"
             eipPathField.text = params.path || "1,0"
             eipPlcBox.currentIndex = Math.max(0, eipPlcBox.find(params.plcType || "ControlLogix"))
             eipTimeoutBox.value = params.timeoutMs || 3000
         } else if (params.type === "mqtt") {
-            connectionType = "mqtt"; tabBar.currentIndex = 9
+            root.connectionType = "mqtt"; tabBar.currentIndex = 9
             mqttHostField.text = params.host || "127.0.0.1"
             mqttPortBox.value = params.port || 1883
             mqttClientIdField.text = params.clientId || "machinevision"
@@ -263,11 +271,11 @@ Rectangle {
             mqttPasswordField.text = params.password || ""
             mqttKeepAliveBox.value = params.keepAlive || 60
         } else if (params.type === "http") {
-            connectionType = "http"; tabBar.currentIndex = 10
+            root.connectionType = "http"; tabBar.currentIndex = 10
             httpBaseUrlField.text = params.baseUrl || "http://127.0.0.1:8080"
             httpTimeoutBox.value = params.timeoutMs || 5000
         } else if (params.type === "camera") {
-            connectionType = "camera"
+            root.connectionType = "camera"
             tabBar.currentIndex = 3
             cameraProviderId = params.pluginId || params.providerId || "builtin.simulator"
             cameraDeviceId = params.deviceId || ""
@@ -277,7 +285,7 @@ Rectangle {
 
     // 重置所有参数到默认值（串口 115200-8-N-1，TCP 127.0.0.1:502，关闭自动连接）
     function resetParams() {
-        connectionType = "serial"; tabBar.currentIndex = 0
+        root.connectionType = "serial"; tabBar.currentIndex = 0
         portNameField.currentIndex = 0; baudRateBox.currentIndex = 7
         dataBitsBox.currentIndex = 3; stopBitsBox.currentIndex = 0
         parityBox.currentIndex = 0
@@ -341,40 +349,40 @@ Rectangle {
 
     // 只读属性：根据当前连接类型，将表单参数组装为 JSON 对象
     readonly property var connectionParams: {
-        if (connectionType === "serial")
+        if (root.connectionType === "serial")
             return {"type": "serial", "port": portName, "baudRate": baudRate,
                     "dataBits": dataBits, "stopBits": stopBits, "parity": parity}
-        if (connectionType === "modbusRtu")
+        if (root.connectionType === "modbusRtu")
             return {"type": "modbusRtu", "port": portName, "baudRate": baudRate,
                     "dataBits": dataBits, "stopBits": stopBits, "parity": parity,
                     "slaveId": rtuSlaveIdBox.value}
-        if (connectionType === "modbusTcp")
+        if (root.connectionType === "modbusTcp")
             return {"type": "modbusTcp", "ip": ipAddress, "port": tcpPort, "slaveId": slaveId}
-        if (connectionType === "tcp")
+        if (root.connectionType === "tcp")
             return {"type": "tcp", "ip": tcpClientIpField.text,
                     "port": tcpClientPortBox.value,
                     "autoReconnect": tcpAutoReconnectSwitch.checked}
-        if (connectionType === "udp")
+        if (root.connectionType === "udp")
             return {"type": "udp", "targetIp": udpTargetIpField.text,
                     "targetPort": udpTargetPortBox.value,
                     "localPort": udpLocalPortBox.value}
-        if (connectionType === "websocket")
+        if (root.connectionType === "websocket")
             return {"type": "websocket", "url": wsUrlField.text,
                     "autoReconnect": wsAutoReconnectSwitch.checked}
-        if (connectionType === "opcua")
+        if (root.connectionType === "opcua")
             return {"type": "opcua", "endpoint": opcEndpointField.text,
                     "username": opcUsernameField.text, "password": opcPasswordField.text}
-        if (connectionType === "ethernetip")
+        if (root.connectionType === "ethernetip")
             return {"type": "ethernetip", "gateway": eipGatewayField.text,
                     "path": eipPathField.text, "plcType": eipPlcBox.currentText,
                     "timeoutMs": eipTimeoutBox.value}
-        if (connectionType === "mqtt")
+        if (root.connectionType === "mqtt")
             return {"type": "mqtt", "host": mqttHostField.text,
                     "port": mqttPortBox.value, "clientId": mqttClientIdField.text,
                     "username": mqttUsernameField.text,
                     "password": mqttPasswordField.text,
                     "keepAlive": mqttKeepAliveBox.value}
-        if (connectionType === "http")
+        if (root.connectionType === "http")
             return {"type": "http", "baseUrl": httpBaseUrlField.text,
                     "timeoutMs": httpTimeoutBox.value}
         return {"type": "camera", "pluginId": cameraProviderId,
@@ -415,10 +423,13 @@ Rectangle {
                     "OPC UA", "EtherNet/IP", "MQTT", "HTTP"]
                 FluentButton {
                     id: typeButton
+                    required property int index
+                    required property string modelData
                     Layout.preferredHeight: 30
                     compact: true
                     label: Language.text(modelData)
                     selected: tabBar.currentIndex === index
+                    visible: root.industrialProtocolsEnabled || (index !== 7 && index !== 8)
                     onClicked: {
                         tabBar.currentIndex = index
                         if (index === 0) root.connectionType = "serial"
@@ -429,7 +440,11 @@ Rectangle {
                             root.refreshCameraDevices(root.cameraDeviceId)
                         } else if (index === 4) root.connectionType = "tcp"
                         else if (index === 5) root.connectionType = "udp"
-                        else root.connectionType = "websocket"
+                        else if (index === 6) root.connectionType = "websocket"
+                        else if (index === 7) root.connectionType = "opcua"
+                        else if (index === 8) root.connectionType = "ethernetip"
+                        else if (index === 9) root.connectionType = "mqtt"
+                        else if (index === 10) root.connectionType = "http"
                     }
                 }
             }
@@ -442,7 +457,7 @@ Rectangle {
         // 串口参数配置面板 —— 串口与 Modbus RTU 共用
         Rectangle {
             Layout.fillWidth: true
-            visible: connectionType === "serial" || connectionType === "modbusRtu"
+            visible: root.connectionType === "serial" || root.connectionType === "modbusRtu"
             color: Theme.canvas
             radius: Theme.radiusLarge
             border.color: Theme.border
@@ -506,12 +521,12 @@ Rectangle {
                     font.pixelSize: 12
                     color: Theme.textSecondary
                     Layout.preferredWidth: 70
-                    visible: connectionType === "modbusRtu"
+                    visible: root.connectionType === "modbusRtu"
                 }
                 FluentSpinBox {
                     id: rtuSlaveIdBox
                     from: 1; to: 247; value: 1
-                    visible: connectionType === "modbusRtu"
+                    visible: root.connectionType === "modbusRtu"
                     Layout.fillWidth: true
                 }
             }
@@ -520,7 +535,7 @@ Rectangle {
         // Modbus TCP 参数配置面板 —— 仅在连接类型为 modbusTcp 时可见
         Rectangle {
             Layout.fillWidth: true
-            visible: connectionType === "modbusTcp"
+            visible: root.connectionType === "modbusTcp"
             color: Theme.canvas
             radius: Theme.radiusLarge
             border.color: Theme.border
@@ -569,7 +584,7 @@ Rectangle {
         // 通用 TCP 客户端（自定义文本/二进制协议设备）
         Rectangle {
             Layout.fillWidth: true
-            visible: connectionType === "tcp"
+            visible: root.connectionType === "tcp"
             color: Theme.canvas
             radius: Theme.radiusLarge
             border.color: Theme.border
@@ -598,7 +613,7 @@ Rectangle {
         // 通用 UDP 连接
         Rectangle {
             Layout.fillWidth: true
-            visible: connectionType === "udp"
+            visible: root.connectionType === "udp"
             color: Theme.canvas
             radius: Theme.radiusLarge
             border.color: Theme.border
@@ -627,7 +642,7 @@ Rectangle {
         // WebSocket 客户端
         Rectangle {
             Layout.fillWidth: true
-            visible: connectionType === "websocket"
+            visible: root.connectionType === "websocket"
             color: Theme.canvas
             radius: Theme.radiusLarge
             border.color: Theme.border
@@ -654,7 +669,7 @@ Rectangle {
         // OPC UA
         Rectangle {
             Layout.fillWidth: true
-            visible: connectionType === "opcua"
+            visible: root.connectionType === "opcua"
             color: Theme.canvas
             radius: Theme.radiusLarge
             border.color: Theme.border
@@ -682,7 +697,7 @@ Rectangle {
         // EtherNet/IP (CIP)
         Rectangle {
             Layout.fillWidth: true
-            visible: connectionType === "ethernetip"
+            visible: root.connectionType === "ethernetip"
             color: Theme.canvas
             radius: Theme.radiusLarge
             border.color: Theme.border
@@ -715,7 +730,7 @@ Rectangle {
         // MQTT
         Rectangle {
             Layout.fillWidth: true
-            visible: connectionType === "mqtt"
+            visible: root.connectionType === "mqtt"
             color: Theme.canvas
             radius: Theme.radiusLarge
             border.color: Theme.border
@@ -744,7 +759,7 @@ Rectangle {
         // HTTP / REST
         Rectangle {
             Layout.fillWidth: true
-            visible: connectionType === "http"
+            visible: root.connectionType === "http"
             color: Theme.canvas
             radius: Theme.radiusLarge
             border.color: Theme.border
@@ -766,7 +781,7 @@ Rectangle {
         Rectangle {
             Layout.fillWidth: true
             Layout.preferredHeight: cameraGrid.implicitHeight + 32
-            visible: connectionType === "camera"
+            visible: root.connectionType === "camera"
             color: Theme.canvas
             radius: Theme.radiusLarge
             border.color: Theme.border
@@ -883,7 +898,7 @@ Rectangle {
                 label: Language.text("删除")
                 kind: "danger"
                 onClicked: {
-                    var name = normalizedFileName()
+                    var name = root.normalizedFileName()
                     if (name === "")
                         return
                     var path = FileConfig.connDir() + "/" + name

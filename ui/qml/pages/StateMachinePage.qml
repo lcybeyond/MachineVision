@@ -160,7 +160,7 @@ Item {
             resumeAlertsDialog.open()
             return false
         }
-        executionController.requestResume()
+        root.executionController.requestResume()
         statusText = "流程已恢复执行"
         return true
     }
@@ -1807,9 +1807,9 @@ Item {
                     kind: "danger"
                     onClicked: {
                         Logger.clearAlerts()
-                        executionController.clearResumeGuard()
-                        executionController.requestResume()
-                        statusText = "告警已确认，流程已恢复执行"
+                        root.executionController.clearResumeGuard()
+                        root.executionController.requestResume()
+                        root.statusText = "告警已确认，流程已恢复执行"
                         resumeAlertsDialog.close()
                     }
                 }
@@ -1871,12 +1871,14 @@ Item {
                     Repeater {
                         model: root.versionEntries
                         RowLayout {
+                            id: versionRow
+                            required property var modelData
                             Layout.fillWidth: true
                             spacing: 8
 
                             Label {
                                 Layout.fillWidth: true
-                                text: modelData.label
+                                text: versionRow.modelData.label
                                 color: Theme.textSecondary
                                 font.family: Theme.fontFamilyMono
                                 font.pixelSize: 11
@@ -1885,7 +1887,7 @@ Item {
                             FluentButton {
                                 compact: true
                                 label: Language.text("恢复")
-                                onClicked: root.restoreVersion(modelData.fileName)
+                                onClicked: root.restoreVersion(versionRow.modelData.fileName)
                             }
                         }
                     }

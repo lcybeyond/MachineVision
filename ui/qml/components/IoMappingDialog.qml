@@ -3,6 +3,7 @@ import com.lcy.language
 import com.lcy.theme
 import QtQuick.Controls
 import QtQuick.Layouts
+pragma ComponentBehavior: Bound
 
 Dialog {
     id: root
@@ -263,6 +264,7 @@ Dialog {
                         model: bindingModel
 
                         delegate: Rectangle {
+                            id: bindingRow
                             required property int index
                             required property bool enabled
                             required property string bindingName
@@ -291,26 +293,26 @@ Dialog {
                                 FluentCheckBox {
                                     Layout.preferredWidth: 42
                                     checked: enabled
-                                    onToggled: root.updateBinding(index, "enabled", checked)
+                                    onToggled: root.updateBinding(bindingRow.index, "enabled", checked)
                                 }
 
                                 FluentTextField {
                                     Layout.preferredWidth: 100
                                     Layout.preferredHeight: 28
-                                    text: bindingName
+                                    text: bindingRow.bindingName
                                     compact: true
                                     font.pixelSize: 10
-                                    onEditingFinished: root.updateBinding(index, "bindingName", text)
+                                    onEditingFinished: root.updateBinding(bindingRow.index, "bindingName", text)
                                 }
 
                                 FluentTextField {
                                     Layout.preferredWidth: 100
                                     Layout.preferredHeight: 28
-                                    text: connection
+                                    text: bindingRow.connection
                                     font.family: Theme.fontFamilyMono
                                     font.pixelSize: 10
                                     placeholderText: "modbus1"
-                                    onEditingFinished: root.updateBinding(index, "connection", text)
+                                    onEditingFinished: root.updateBinding(bindingRow.index, "connection", text)
                                 }
 
                                 FluentSpinBox {
@@ -319,19 +321,19 @@ Dialog {
                                     compact: true
                                     from: 0
                                     to: 65535
-                                    value: address
-                                    onValueModified: root.updateBinding(index, "address", value)
+                                    value: bindingRow.address
+                                    onValueModified: root.updateBinding(bindingRow.index, "address", value)
                                 }
 
                                 FluentSpinBox {
                                     Layout.preferredWidth: 54
                                     Layout.preferredHeight: 28
                                     compact: true
-                                    enabled: region === "holding" || region === "input"
+                                    enabled: bindingRow.region === "holding" || bindingRow.region === "input"
                                     from: 0
                                     to: 31
-                                    value: bitIndex
-                                    onValueModified: root.updateBinding(index, "bitIndex", value)
+                                    value: bindingRow.bitIndex
+                                    onValueModified: root.updateBinding(bindingRow.index, "bitIndex", value)
                                 }
 
                                 FluentComboBox {
@@ -339,8 +341,8 @@ Dialog {
                                     Layout.preferredHeight: 28
                                     compact: true
                                     model: root.semanticSourceLabels
-                                    currentIndex: root.semanticIndex(semantic)
-                                    onActivated: root.updateBinding(index, "semantic",
+                                    currentIndex: root.semanticIndex(bindingRow.semantic)
+                                    onActivated: root.updateBinding(bindingRow.index, "semantic",
                                                                     root.semantics[currentIndex])
                                     displayText: Language.text(currentText)
                                     textFormatter: function(value) { return Language.text(value) }
@@ -351,8 +353,8 @@ Dialog {
                                     Layout.preferredHeight: 28
                                     compact: true
                                     model: root.regionSourceLabels
-                                    currentIndex: root.regionIndex(region)
-                                    onActivated: root.updateBinding(index, "region",
+                                    currentIndex: root.regionIndex(bindingRow.region)
+                                    onActivated: root.updateBinding(bindingRow.index, "region",
                                                                     root.regions[currentIndex])
                                     displayText: Language.text(currentText)
                                     textFormatter: function(value) { return Language.text(value) }
@@ -361,11 +363,11 @@ Dialog {
                                 FluentTextField {
                                     Layout.preferredWidth: 96
                                     Layout.preferredHeight: 28
-                                    text: eventName
+                                    text: bindingRow.eventName
                                     font.family: Theme.fontFamilyMono
                                     font.pixelSize: 10
                                     placeholderText: Language.text("事件名")
-                                    onEditingFinished: root.updateBinding(index, "eventName", text)
+                                    onEditingFinished: root.updateBinding(bindingRow.index, "eventName", text)
                                 }
 
                                 FluentComboBox {
@@ -373,23 +375,23 @@ Dialog {
                                     Layout.preferredHeight: 28
                                     compact: true
                                     model: root.activeLevelSourceLabels
-                                    currentIndex: activeHigh ? 0 : 1
-                                    onActivated: root.updateBinding(index, "activeHigh", currentIndex === 0)
+                                    currentIndex: bindingRow.activeHigh ? 0 : 1
+                                    onActivated: root.updateBinding(bindingRow.index, "activeHigh", currentIndex === 0)
                                     displayText: Language.text(currentText)
                                     textFormatter: function(value) { return Language.text(value) }
                                 }
 
                                 FluentCheckBox {
                                     Layout.preferredWidth: 60
-                                    checked: autoResume
-                                    enabled: semantic === "hold"
-                                    onToggled: root.updateBinding(index, "autoResume", checked)
+                                    checked: bindingRow.autoResume
+                                    enabled: bindingRow.semantic === "hold"
+                                    onToggled: root.updateBinding(bindingRow.index, "autoResume", checked)
                                 }
 
                                 FluentCheckBox {
                                     Layout.preferredWidth: 76
-                                    checked: autoReset
-                                    onToggled: root.updateBinding(index, "autoReset", checked)
+                                    checked: bindingRow.autoReset
+                                    onToggled: root.updateBinding(bindingRow.index, "autoReset", checked)
                                 }
 
                                 Item { Layout.fillWidth: true }
@@ -397,7 +399,7 @@ Dialog {
                                 ActionButton {
                                     label: Language.text("删除")
                                     danger: true
-                                    onClicked: root.removeBinding(index)
+                                    onClicked: root.removeBinding(bindingRow.index)
                                 }
                             }
                         }

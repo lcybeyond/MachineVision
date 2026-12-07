@@ -389,18 +389,19 @@ Rectangle {
                         Repeater {
                             model: panel.page.motionAxisIds()
                             RowLayout {
+                                id: axisRow
                                 required property string modelData
                                 Layout.fillWidth: true
                                 spacing: 8
 
                                 FluentCheckBox {
                                     Layout.preferredWidth: 85
-                                    text: modelData
+                                    text: axisRow.modelData
                                     checked: {
                                         panel.page.motionRevision
-                                        return panel.page.motionAxisSelected(modelData)
+                                        return panel.page.motionAxisSelected(axisRow.modelData)
                                     }
-                                    onToggled: panel.page.setMotionAxisSelected(modelData, checked)
+                                    onToggled: panel.page.setMotionAxisSelected(axisRow.modelData, checked)
                                 }
                                 Label {
                                     text: Language.text("目标位置")
@@ -412,9 +413,9 @@ Rectangle {
                                     Layout.preferredHeight: 28
                                     text: {
                                         panel.page.motionRevision
-                                        return panel.page.motionAxisTarget(modelData)
+                                        return panel.page.motionAxisTarget(axisRow.modelData)
                                     }
-                                    onEditingFinished: panel.page.setMotionAxisTarget(modelData, text)
+                                    onEditingFinished: panel.page.setMotionAxisTarget(axisRow.modelData, text)
                                 }
                             }
                         }
@@ -791,7 +792,9 @@ Rectangle {
                     font.weight: Font.DemiBold
                 }
                 Rectangle {
-                    width: 8; height: 8; radius: 4
+                    Layout.preferredWidth: 8
+                    Layout.preferredHeight: 8
+                    radius: 4
                     color: panel.page.activeStateId === "" ? Theme.textMuted : Theme.success
                 }
             }
@@ -851,29 +854,32 @@ Rectangle {
             Repeater {
                 model: panel.page.recentEventHistory()
                 delegate: RowLayout {
+                    id: eventRow
                     required property var modelData
                     Layout.fillWidth: true
                     spacing: 6
 
                     Label {
-                        text: modelData.time
+                        text: eventRow.modelData.time
                         color: Theme.textMuted
                         font.family: Theme.fontFamilyMono
                         font.pixelSize: 10
                     }
                     Rectangle {
-                        width: 7; height: 7; radius: 3.5
-                        color: modelData.accepted ? Theme.success : Theme.warning
+                        Layout.preferredWidth: 7
+                        Layout.preferredHeight: 7
+                        radius: 3.5
+                        color: eventRow.modelData.accepted ? Theme.success : Theme.warning
                     }
                     Label {
-                        text: modelData.event
+                        text: eventRow.modelData.event
                         color: Theme.textPrimary
                         font.family: Theme.fontFamilyMono
                         font.pixelSize: 10
                     }
                     Label {
                         Layout.fillWidth: true
-                        text: modelData.message
+                        text: eventRow.modelData.message
                         color: Theme.textMuted
                         font.pixelSize: 10
                         elide: Text.ElideRight
@@ -910,31 +916,32 @@ Rectangle {
             Repeater {
                 model: panel.page.recentFaultHistory()
                 delegate: RowLayout {
+                    id: faultRow
                     required property var modelData
                     Layout.fillWidth: true
                     spacing: 6
 
                     Label {
-                        text: modelData.time
+                        text: faultRow.modelData.time
                         color: Theme.textMuted
                         font.family: Theme.fontFamilyMono
                         font.pixelSize: 10
                     }
                     Label {
-                        text: modelData.code
+                        text: faultRow.modelData.code
                         color: Theme.danger
                         font.family: Theme.fontFamilyMono
                         font.pixelSize: 9
                     }
                     Label {
                         Layout.fillWidth: true
-                        text: modelData.message
+                        text: faultRow.modelData.message
                         color: Theme.textSecondary
                         font.pixelSize: 10
                         elide: Text.ElideRight
                     }
                     Label {
-                        text: Language.text(modelData.state)
+                        text: Language.text(faultRow.modelData.state)
                         color: Theme.textMuted
                         font.pixelSize: 9
                     }

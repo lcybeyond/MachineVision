@@ -10,8 +10,10 @@
 #include "WebSocketConnection.h"
 #include "HttpConnection.h"
 #include "MqttConnection.h"
+#ifdef MACHINEVISION_WITH_INDUSTRIAL_PROTOCOLS
 #include "OpcUaConnection.h"
 #include "EtherNetIpConnection.h"
+#endif
 #include "SerialConnection.h"
 #include <QDebug>
 #include <QSerialPortInfo>
@@ -101,19 +103,27 @@ QString ConnectionManager::validateParameters(const QString &type,
         return {};
     }
     if (type == QLatin1String("opcua")) {
+#ifdef MACHINEVISION_WITH_INDUSTRIAL_PROTOCOLS
         const QString endpoint = params.value(QStringLiteral("endpoint")).toString().trimmed();
         if (endpoint.isEmpty())
             return QStringLiteral("OPC UA 地址不能为空");
         if (!endpoint.startsWith(QLatin1String("opc.tcp://")))
             return QStringLiteral("OPC UA 地址必须以 opc.tcp:// 开头");
         return {};
+#else
+        return QStringLiteral("当前构建未启用 OPC UA 支持");
+#endif
     }
     if (type == QLatin1String("ethernetip")) {
+#ifdef MACHINEVISION_WITH_INDUSTRIAL_PROTOCOLS
         if (params.value(QStringLiteral("gateway")).toString().trimmed().isEmpty())
             return QStringLiteral("EtherNet/IP 网关 IP 不能为空");
         if (params.value(QStringLiteral("path")).toString().trimmed().isEmpty())
             return QStringLiteral("EtherNet/IP 路径不能为空");
         return {};
+#else
+        return QStringLiteral("当前构建未启用 EtherNet/IP 支持");
+#endif
     }
     if (type == QLatin1String("mqtt")) {
         if (params.value(QStringLiteral("host")).toString().trimmed().isEmpty())
@@ -331,6 +341,7 @@ QObject *ConnectionManager::createWebSocket(const QString &name, const QString &
 QObject *ConnectionManager::createOpcUa(const QString &name, const QString &endpoint,
                                        const QString &username, const QString &password)
 {
+#ifdef MACHINEVISION_WITH_INDUSTRIAL_PROTOCOLS
     const QString error = validateParameters(QStringLiteral("opcua"),
                                              {{QStringLiteral("endpoint"), endpoint}});
     if (!error.isEmpty() || m_connections.contains(name)) {
@@ -345,12 +356,21 @@ QObject *ConnectionManager::createOpcUa(const QString &name, const QString &endp
     m_connections.insert(name, connection);
     emit connectionsChanged();
     return connection;
+#else
+    Q_UNUSED(name)
+    Q_UNUSED(endpoint)
+    Q_UNUSED(username)
+    Q_UNUSED(password)
+    setLastError(QStringLiteral("当前构建未启用 OPC UA 支持"));
+    return nullptr;
+#endif
 }
 
 QObject *ConnectionManager::createEtherNetIp(const QString &name, const QString &gateway,
                                              const QString &path, const QString &plcType,
                                              int timeoutMs)
 {
+#ifdef MACHINEVISION_WITH_INDUSTRIAL_PROTOCOLS
     const QString error = validateParameters(
         QStringLiteral("ethernetip"),
         {{QStringLiteral("gateway"), gateway}, {QStringLiteral("path"), path}});
@@ -367,6 +387,15 @@ QObject *ConnectionManager::createEtherNetIp(const QString &name, const QString 
     m_connections.insert(name, connection);
     emit connectionsChanged();
     return connection;
+#else
+    Q_UNUSED(name)
+    Q_UNUSED(gateway)
+    Q_UNUSED(path)
+    Q_UNUSED(plcType)
+    Q_UNUSED(timeoutMs)
+    setLastError(QStringLiteral("当前构建未启用 EtherNet/IP 支持"));
+    return nullptr;
+#endif
 }
 
 QObject *ConnectionManager::createMqtt(const QString &name, const QString &host, int port,

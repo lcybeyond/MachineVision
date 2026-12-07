@@ -5,6 +5,7 @@ import com.lcy.language
 import com.lcy.theme
 import com.lcy.algorithmManager
 import "../components"
+pragma ComponentBehavior: Bound
 
 // 动作脚本放大编辑：用于状态进入/退出、迁移动作等长脚本。
 Popup {

@@ -529,6 +529,7 @@ Item {
                             spacing: 3
 
                             delegate: Rectangle {
+                                id: auditRow
                                 required property string timestamp
                                 required property string username
                                 required property string displayName
@@ -554,37 +555,37 @@ Item {
                                     RowLayout {
                                         Layout.fillWidth: true
                                         Label {
-                                            text: timestamp.replace("T", " ").substring(0, 19)
+                                            text: auditRow.timestamp.replace("T", " ").substring(0, 19)
                                             color: Theme.textMuted
                                             font.pixelSize: 9
                                         }
                                         Label {
-                                            text: displayName === "" ? username : displayName
+                                            text: auditRow.displayName === "" ? auditRow.username : auditRow.displayName
                                             color: Theme.textSecondary
                                             font.pixelSize: 10
                                             font.weight: Font.DemiBold
                                         }
                                         Label {
-                                            text: Language.auditText(action)
+                                            text: Language.auditText(auditRow.action)
                                             color: Theme.accent
                                             font.pixelSize: 10
                                         }
                                         Label {
-                                            text: Language.auditText(result)
-                                            color: result === "denied" ? Theme.danger : Theme.success
+                                            text: Language.auditText(auditRow.result)
+                                            color: auditRow.result === "denied" ? Theme.danger : Theme.success
                                             font.pixelSize: 9
                                         }
                                         Item { Layout.fillWidth: true }
                                         Label {
-                                            text: capability
+                                            text: auditRow.capability
                                             color: Theme.textMuted
                                             font.pixelSize: 9
                                         }
                                     }
                                     Label {
                                         Layout.fillWidth: true
-                                        visible: details !== ""
-                                        text: Language.text(details)
+                                        visible: auditRow.details !== ""
+                                        text: Language.text(auditRow.details)
                                         color: Theme.textMuted
                                         font.pixelSize: 9
                                         elide: Text.ElideRight

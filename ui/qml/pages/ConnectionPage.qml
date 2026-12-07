@@ -415,7 +415,7 @@ Item {
     }
 
     Connections {
-        target: cameraMgr
+        target: root.cameraMgr
         function onCamerasChanged() { root.appendCameraRows() }
         function onCameraStateChanged(cameraName) { root.cameraRevision += 1 }
     }
@@ -510,7 +510,9 @@ Item {
 
                             // 连接状态指示灯 —— 绿色表示已连接，灰色表示未连接
                             Rectangle {
-                                width: 6; height: 6; radius: 3
+                                Layout.preferredWidth: 6
+                                Layout.preferredHeight: 6
+                                radius: 3
                                 color: {
                                     var state = root.connectionState(
                                                 connectionRow.displayName,
@@ -526,7 +528,7 @@ Item {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             // 点击选中此连接
-                            onClicked: root.selectConnection(index)
+                            onClicked: root.selectConnection(connectionRow.index)
                         }
                     }
                 }

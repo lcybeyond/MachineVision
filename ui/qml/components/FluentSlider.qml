@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import com.lcy.theme
+pragma ComponentBehavior: Bound
 
 // Fluent slider. Deterministic styling: 4px track, 20px handle, 2px focus ring.
 Slider {

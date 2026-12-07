@@ -71,6 +71,7 @@ Rectangle {
             spacing: 3
             model: panel.page.workingPoints
             ScrollBar.vertical: ScrollBar {
+                id: pointScrollBar
                 policy: ScrollBar.AsNeeded
                 width: 8
 
@@ -79,7 +80,7 @@ Rectangle {
                     implicitWidth: 5
                     radius: 2.5
                     color: Theme.borderStrong
-                    opacity: parent.pressed ? 1 : 0.75
+                    opacity: pointScrollBar.pressed ? 1 : 0.75
                 }
             }
 
@@ -168,22 +169,23 @@ Rectangle {
                 Repeater {
                     model: panel.page.workingAxes
                     RowLayout {
+                        id: axisRow
                         required property var modelData
                         Layout.fillWidth: true
                         spacing: 6
 
                         FieldLabel {
                             Layout.preferredWidth: 20
-                            text: String(modelData.id || "").toUpperCase()
+                            text: String(axisRow.modelData.id || "").toUpperCase()
                         }
                         FluentTextField {
                             Layout.fillWidth: true
                             text: {
                                 panel.page.revision
-                                return Number(panel.page.pointCoordinate(modelData.id, 0)).toFixed(3)
+                                return Number(panel.page.pointCoordinate(axisRow.modelData.id, 0)).toFixed(3)
                             }
                             horizontalAlignment: TextInput.AlignRight
-                            onEditingFinished: panel.page.setPointCoordinate(modelData.id, text)
+                            onEditingFinished: panel.page.setPointCoordinate(axisRow.modelData.id, text)
                         }
                     }
                 }

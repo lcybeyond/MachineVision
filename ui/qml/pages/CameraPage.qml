@@ -4,8 +4,10 @@ import com.lcy.theme
 import QtQuick.Controls
 import QtQuick.Layouts
 import com.lcy.cameraManager
+import com.lcy.algorithmManager
 import "../components"
 import "../logic/CameraParameters.js" as CameraParameters
+pragma ComponentBehavior: Bound
 
 Item {
     id: root
@@ -467,6 +469,8 @@ Item {
                     Repeater {
                         model: cameraModel
                         Rectangle {
+                            id: cameraRow
+                            required property string cameraName
                             Layout.fillWidth: true
                             Layout.preferredHeight: 46
                             radius: 4
@@ -481,10 +485,10 @@ Item {
                                 spacing: 7
 
                                 Rectangle {
-                                    width: 7
-                                    height: 7
+                                    Layout.preferredWidth: 7
+                                    Layout.preferredHeight: 7
                                     radius: 3.5
-                                    color: root.cameraInfo(cameraName).connected === true
+                                    color: root.cameraInfo(cameraRow.cameraName).connected === true
                                            ? Theme.success : Theme.textMuted
                                 }
                                 ColumnLayout {
@@ -492,14 +496,14 @@ Item {
                                     spacing: 1
                                     Label {
                                         Layout.fillWidth: true
-                                        text: cameraName
+                                        text: cameraRow.cameraName
                                         color: Theme.textPrimary
                                         font.pixelSize: 11
                                         elide: Text.ElideRight
                                     }
                                     Label {
                                         Layout.fillWidth: true
-                                        text: root.cameraInfo(cameraName).providerId || "camera"
+                                        text: root.cameraInfo(cameraRow.cameraName).providerId || "camera"
                                         color: Theme.textMuted
                                         font.pixelSize: 9
                                         elide: Text.ElideRight
@@ -512,7 +516,7 @@ Item {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: root.selectCamera(cameraName)
+                                onClicked: root.selectCamera(cameraRow.cameraName)
                             }
                         }
                     }
@@ -799,6 +803,10 @@ Item {
                             Repeater {
                                 model: recipeModel
                                 Rectangle {
+                                    id: recipeRow
+                                    required property string recipeId
+                                    required property string recipeName
+                                    required property string cameraName
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 54
                                     radius: 4
@@ -817,7 +825,7 @@ Item {
                                             spacing: 2
                                             Label {
                                                 Layout.fillWidth: true
-                                                text: recipeName
+                                                text: recipeRow.recipeName
                                                 color: Theme.textPrimary
                                                 font.pixelSize: 10
                                                 font.weight: Font.DemiBold
@@ -825,7 +833,7 @@ Item {
                                             }
                                             Label {
                                                 Layout.fillWidth: true
-                                                text: cameraName || Language.text("未绑定相机")
+                                                text: recipeRow.cameraName || Language.text("未绑定相机")
                                                 color: Theme.textMuted
                                                 font.pixelSize: 9
                                                 elide: Text.ElideRight
@@ -834,12 +842,12 @@ Item {
 
                                         PanelButton {
                                             label: Language.text("载入")
-                                            onClicked: root.loadRecipe(recipeId)
+                                            onClicked: root.loadRecipe(recipeRow.recipeId)
                                         }
                                         PanelButton {
                                             label: Language.text("删")
                                             danger: true
-                                            onClicked: root.deleteRecipe(recipeId)
+                                            onClicked: root.deleteRecipe(recipeRow.recipeId)
                                         }
                                     }
 
@@ -849,7 +857,7 @@ Item {
                                         z: -1
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
-                                        onClicked: root.loadRecipe(recipeId)
+                                        onClicked: root.loadRecipe(recipeRow.recipeId)
                                     }
                                 }
                             }

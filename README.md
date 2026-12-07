@@ -15,7 +15,7 @@ MachineVision/
 │   ├── AravisCameraPlugin.cmake    # Aravis 相机插件构建
 │   ├── Application.cmake           # 主程序与 QML 文件
 │   ├── Deployment.cmake            # 插件部署和安装
-│   └── Tests.cmake                 # 测试目标
+│   └── (Tests.cmake / DeviceSimulator.cmake 仅本地开发，不提交)
 ├── src/
 │   ├── app/                        # 应用入口 main.cpp
 │   ├── algorithms/                 # 算法接口、默认算法和算法管理
@@ -39,8 +39,8 @@ MachineVision/
 ├── plugins/aravis_camera/          # Aravis GenICam 相机插件
 ├── plugins/hik_camera/             # 海康 MVS 相机插件
 ├── resources/                      # QML 资源清单和 SVG 图标
-├── tools/                          # 开发工具：uiShot 截图、i18n 检查、设备模拟器、DSH bundle
-├── tests/                          # 单元、集成与页面级测试
+├── tools/                          # 开发工具：uiShot 截图、i18n 检查；设备模拟器源码仅本地
+├── tests/                          # 本地测试源码（.gitignore，不提交）
 ├── .dsh/skills/                    # 本仓库的自定义 skill（fluent-design / build）
 └── docs/                           # 插件、开发与设计文档
 ```
@@ -79,7 +79,10 @@ macOS 启动：
 ./build/appMachineVision.app/Contents/MacOS/appMachineVision
 ```
 
-## 测试
+## 测试（仅本地开发环境）
+
+`tests/` 和 `cmake/Tests.cmake` 不进入 Git，干净 clone 不会生成
+`machinevisionTests`。本地保留测试源码时：
 
 ```bash
 cmake --build build -j4

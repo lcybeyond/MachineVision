@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import com.lcy.theme
+pragma ComponentBehavior: Bound
 
 // Fluent InfoBar: an inline message band with severities info / success /
 // warning / error. Anchors rather than layouts: the message must be able to

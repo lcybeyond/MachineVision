@@ -423,7 +423,7 @@ Item {
 
                                 Label {
                                     Layout.fillWidth: true
-                                    text: recipeName
+                                    text: recipeRow.recipeName
                                     color: Theme.textPrimary
                                     font.pixelSize: 11
                                     font.weight: Font.DemiBold
@@ -431,16 +431,16 @@ Item {
                                 }
                                 Label {
                                     Layout.fillWidth: true
-                                    text: productCode === "" ? Language.text("未设置料号") : productCode
+                                    text: recipeRow.productCode === "" ? Language.text("未设置料号") : recipeRow.productCode
                                     color: Theme.textMuted
                                     font.pixelSize: 9
                                     elide: Text.ElideRight
                                 }
                                 Label {
                                     Layout.fillWidth: true
-                                    text: (status === "published" ? Language.text("已发布 v") : Language.text("草稿 v"))
-                                          + version + " · " + root.shortTimestamp(updatedAt)
-                                    color: status === "published" ? Theme.success : Theme.warning
+                                    text: (recipeRow.status === "published" ? Language.text("已发布 v") : Language.text("草稿 v"))
+                                          + recipeRow.version + " · " + root.shortTimestamp(recipeRow.updatedAt)
+                                    color: recipeRow.status === "published" ? Theme.success : Theme.warning
                                     font.pixelSize: 8
                                     elide: Text.ElideRight
                                 }
@@ -467,7 +467,7 @@ Item {
 
                     Label {
                         Layout.fillWidth: true
-                        text: recipeMgr ? recipeMgr.storageDirectory : ""
+                        text: root.recipeMgr ? root.recipeMgr.storageDirectory : ""
                         color: Theme.textMuted
                         font.pixelSize: 8
                         elide: Text.ElideMiddle
@@ -693,28 +693,29 @@ Item {
             Repeater {
                 model: root.diffRows
                 delegate: RowLayout {
+                    id: diffRow
                     required property var modelData
                     Layout.fillWidth: true
                     spacing: 10
 
                     Label {
                         Layout.preferredWidth: 96
-                        text: root.sectionLabel(modelData.key)
+                        text: root.sectionLabel(diffRow.modelData.key)
                         color: Theme.textPrimary
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontBody
                     }
                     Label {
                         Layout.preferredWidth: 46
-                        text: root.statusLabel(modelData.status)
-                        color: root.statusColor(modelData.status)
+                        text: root.statusLabel(diffRow.modelData.status)
+                        color: root.statusColor(diffRow.modelData.status)
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption
                         font.weight: Font.DemiBold
                     }
                     Label {
                         Layout.fillWidth: true
-                        text: modelData.detail || ""
+                        text: diffRow.modelData.detail || ""
                         color: Theme.textMuted
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontCaption

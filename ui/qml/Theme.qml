@@ -2,15 +2,19 @@ pragma Singleton
 
 import QtQuick
 import com.lcy.algorithmManager
+pragma ComponentBehavior: Bound
 
 QtObject {
     id: root
 
     property bool darkMode: FileConfig.loadSetting("ui.theme") !== "light"
 
-    readonly property string fontFamily: Qt.platform.os === "windows"
-                                         ? "Segoe UI Variable"
-                                         : Qt.application.font.family
+    readonly property string fontFamily: {
+        if (Qt.platform.os === "windows") return "Segoe UI Variable"
+        if (Qt.platform.os === "osx") return "PingFang SC"
+        if (Qt.platform.os === "linux") return "Noto Sans CJK SC"
+        return "Sans Serif"
+    }
     readonly property string fontFamilyMono: Qt.platform.os === "windows"
                                              ? "Cascadia Mono"
                                              : Qt.platform.os === "osx" ? "Menlo" : "Monospace"

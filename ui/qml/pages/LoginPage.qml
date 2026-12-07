@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import com.lcy.authManager
 import "../components"
+pragma ComponentBehavior: Bound
 
 Item {
     id: root

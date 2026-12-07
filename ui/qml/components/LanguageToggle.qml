@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import com.lcy.language
 import com.lcy.theme
+pragma ComponentBehavior: Bound
 
 FluentButton {
     id: root

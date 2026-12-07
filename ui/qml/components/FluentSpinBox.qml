@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import com.lcy.theme
+pragma ComponentBehavior: Bound
 
 SpinBox {
     id: root

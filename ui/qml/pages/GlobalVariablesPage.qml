@@ -5,6 +5,7 @@ import com.lcy.language
 import com.lcy.theme
 import com.lcy.algorithmManager
 import "../components"
+pragma ComponentBehavior: Bound
 
 // 全局变量管理页：与其它功能页一致，在中间内容区域编辑/保存全局变量。
 Item {
@@ -205,14 +206,19 @@ Item {
                         Repeater {
                             model: varModel
                             RowLayout {
+                                id: varRow
+                                required property int index
+                                required property string varName
+                                required property string varType
+                                required property string varValue
                                 Layout.fillWidth: true
                                 spacing: 8
 
                                 FluentTextField {
                                     Layout.preferredWidth: 170
-                                    text: varName
+                                    text: varRow.varName
                                     onTextChanged: {
-                                        varModel.setProperty(index, "varName", text)
+                                        varModel.setProperty(varRow.index, "varName", text)
                                         root.dirty = true
                                     }
                                 }
@@ -220,18 +226,18 @@ Item {
                                     id: typeCombo
                                     Layout.preferredWidth: 120
                                     model: ["string", "number", "boolean"]
-                                    currentIndex: varType === "number" ? 1
-                                                  : varType === "boolean" ? 2 : 0
+                                    currentIndex: varRow.varType === "number" ? 1
+                                                  : varRow.varType === "boolean" ? 2 : 0
                                     onCurrentTextChanged: {
-                                        varModel.setProperty(index, "varType", typeCombo.currentText)
+                                        varModel.setProperty(varRow.index, "varType", typeCombo.currentText)
                                         root.dirty = true
                                     }
                                 }
                                 FluentTextField {
                                     Layout.fillWidth: true
-                                    text: varValue
+                                    text: varRow.varValue
                                     onTextChanged: {
-                                        varModel.setProperty(index, "varValue", text)
+                                        varModel.setProperty(varRow.index, "varValue", text)
                                         root.dirty = true
                                     }
                                 }
@@ -242,7 +248,7 @@ Item {
                                     kind: "subtle"
                                     iconName: "close"
                                     available: root.globalVarMgr !== null
-                                    onClicked: root.removeVar(index)
+                                    onClicked: root.removeVar(varRow.index)
                                 }
                             }
                         }

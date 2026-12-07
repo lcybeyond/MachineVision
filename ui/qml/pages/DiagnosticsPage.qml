@@ -179,8 +179,8 @@ Item {
                     label: Language.text("刷新插件")
                     iconName: "refresh"
                     onClicked: {
-                        if (cameraMgr && cameraMgr.pluginManager)
-                            cameraMgr.pluginManager.refresh()
+                        if (root.cameraMgr && root.cameraMgr.pluginManager)
+                            root.cameraMgr.pluginManager.refresh()
                     }
                 }
             }
@@ -232,22 +232,23 @@ Item {
                     Repeater {
                         model: root.plugins
                         delegate: RowLayout {
+                            id: pluginRow
                             required property var modelData
                             Layout.fillWidth: true
                             spacing: 8
 
-                            StatusDot { ok: modelData.status === "loaded" }
+                            StatusDot { ok: pluginRow.modelData.status === "loaded" }
                             Label {
                                 Layout.fillWidth: true
-                                text: (modelData.name || modelData.id) + " " + (modelData.version || "")
+                                text: (pluginRow.modelData.name || pluginRow.modelData.id) + " " + (pluginRow.modelData.version || "")
                                 color: Theme.textPrimary
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontBody
                                 elide: Text.ElideRight
                             }
                             Label {
-                                text: modelData.status
-                                color: modelData.status === "loaded" ? Theme.success : Theme.danger
+                                text: pluginRow.modelData.status
+                                color: pluginRow.modelData.status === "loaded" ? Theme.success : Theme.danger
                                 font.family: Theme.fontFamilyMono
                                 font.pixelSize: Theme.fontCaption
                             }
@@ -284,6 +285,7 @@ Item {
                     Repeater {
                         model: root.cameras
                         delegate: RowLayout {
+                            id: cameraStatusRow
                             required property string modelData
                             Layout.fillWidth: true
                             spacing: 8
@@ -291,12 +293,12 @@ Item {
                             StatusDot {
                                 ok: {
                                     root.revision
-                                    return root.cameraInfo(modelData).connected === true
+                                    return root.cameraInfo(cameraStatusRow.modelData).connected === true
                                 }
                             }
                             Label {
                                 Layout.fillWidth: true
-                                text: modelData
+                                text: cameraStatusRow.modelData
                                 color: Theme.textPrimary
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontBody
@@ -305,7 +307,7 @@ Item {
                                 Layout.preferredWidth: 200
                                 text: {
                                     root.revision
-                                    return Language.status(root.cameraInfo(modelData).statusText || "")
+                                    return Language.status(root.cameraInfo(cameraStatusRow.modelData).statusText || "")
                                 }
                                 color: Theme.textMuted
                                 font.family: Theme.fontFamily
@@ -333,21 +335,22 @@ Item {
                     Repeater {
                         model: root.connections
                         delegate: RowLayout {
+                            id: connectionRow
                             required property var modelData
                             Layout.fillWidth: true
                             spacing: 8
 
-                            StatusDot { ok: modelData.connected === true }
+                            StatusDot { ok: connectionRow.modelData.connected === true }
                             Label {
                                 Layout.fillWidth: true
-                                text: modelData.name || ""
+                                text: connectionRow.modelData.name || ""
                                 color: Theme.textPrimary
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontBody
                             }
                             Label {
                                 Layout.preferredWidth: 200
-                                text: Language.status(modelData.statusText || "")
+                                text: Language.status(connectionRow.modelData.statusText || "")
                                 color: Theme.textMuted
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontCaption

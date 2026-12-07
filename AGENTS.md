@@ -53,21 +53,21 @@ QML/CMake 相关规范现在由 Qt 官方技能包提供（`.agents/skills/`，
 
 ## 仓库基线
 
-`tests/` 等目录曾长期只有空 blob（新建文件从未 `git add`）。2026-11-30 已执行
-`git add -A` 把真实内容写入索引（未 commit）。改测试或做大范围替换前，先确认
-`git ls-files --stage <path>` 有真实 hash，必要时先提交/暂存，再动手。
+`tests/`、`tools/device-simulator/`、`cmake/Tests.cmake`、
+`cmake/DeviceSimulator.cmake` 已从 Git 跟踪移除并写入 `.gitignore`，只保留在
+本地开发环境。干净 clone 不会包含测试和模拟器目标。
 
-## 当前状态（2026-12-01）
+## 当前状态（2026-12-07）
 
-- 测试：单一可执行文件 `machinevisionTests`（46 个 QTest 套件，套件注册表由
+- 测试：本地单一可执行文件 `machinevisionTests`（56 个 QTest 套件，套件注册表由
   `tools/gen-test-suite-registry.py` 生成）；`ctest` 共 4 个条目全绿
   （`i18n_literals`、`machinevision_tests`、`plugin_load_smoke`、`aravis_camera_smoke`）。
   调试单个套件：`./build/machinevisionTests <名称子串>`。
 - Qt 官方 skill 评审（QML lint 1391→1338 / C++ lint 321→193）已闭环，修复记录见
   `docs/tooling-and-fluent-ui.md` 第 58 节。
 - 独立应用：`appDeviceSimulator`（虚拟 PLC / Modbus TCP 从站，端口默认 15020），
-  用于无真实设备时联调。
+  源码仅本地，干净 clone 不构建。
 - 设计与工具链评估、每轮改动记录：`docs/tooling-and-fluent-ui.md`（第 44 节是
   当前状态与未完成清单）。
 - 尚未完成（均需产品或环境输入）：生产数据查询页（需本地 PostgreSQL）、
-  IO 输出映射 UI（语义待确认）、相机流式预览（需插件流式接口）。
+  相机流式预览（需插件流式接口）。

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import com.lcy.theme
 import com.lcy.algorithmManager
+pragma ComponentBehavior: Bound
 
 TextArea {
     id: root

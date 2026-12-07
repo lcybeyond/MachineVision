@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import com.lcy.theme
+pragma ComponentBehavior: Bound
 
 // Fluent progress ring. Determinate when `indeterminate` is false: `value`
 // runs 0..1. Indeterminate spins a quarter arc instead of reporting progress.

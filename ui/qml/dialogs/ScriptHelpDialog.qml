@@ -5,6 +5,7 @@ import com.lcy.algorithmManager
 import com.lcy.language
 import com.lcy.theme
 import "../components"
+pragma ComponentBehavior: Bound
 
 // 脚本函数提示：只列出 MachineVision 自己提供的全局函数，不列 JS 内置函数。
 Popup {

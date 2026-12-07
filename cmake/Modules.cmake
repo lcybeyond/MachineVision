@@ -33,36 +33,43 @@ target_include_directories(systemMonitor PRIVATE
     ${PROJECT_SOURCE_DIR}/src/system
 )
 
-qt_add_qml_module(ConnectionManager
-    URI com.lcy.connectionManager
-    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/com/lcy/connectionManager
-    SOURCES
-        src/connections/AbstractConnection.cpp
-        src/connections/AbstractConnection.h
-        src/connections/ModbusClientBase.cpp
-        src/connections/ModbusClientBase.h
-        src/connections/ModbusTcpClient.cpp
-        src/connections/ModbusTcpClient.h
-        src/connections/ModbusRtuClient.cpp
-        src/connections/ModbusRtuClient.h
-        src/connections/SerialConnection.cpp
-        src/connections/SerialConnection.h
-        src/connections/ConnectionManager.cpp
-        src/connections/ConnectionManager.h
-        src/connections/TcpConnection.cpp
-        src/connections/TcpConnection.h
-        src/connections/UdpConnection.cpp
-        src/connections/UdpConnection.h
-        src/connections/WebSocketConnection.cpp
-        src/connections/WebSocketConnection.h
-        src/connections/HttpConnection.cpp
-        src/connections/HttpConnection.h
-        src/connections/MqttConnection.cpp
-        src/connections/MqttConnection.h
+set(CONNECTION_MANAGER_SOURCES
+    src/connections/AbstractConnection.cpp
+    src/connections/AbstractConnection.h
+    src/connections/ModbusClientBase.cpp
+    src/connections/ModbusClientBase.h
+    src/connections/ModbusTcpClient.cpp
+    src/connections/ModbusTcpClient.h
+    src/connections/ModbusRtuClient.cpp
+    src/connections/ModbusRtuClient.h
+    src/connections/SerialConnection.cpp
+    src/connections/SerialConnection.h
+    src/connections/ConnectionManager.cpp
+    src/connections/ConnectionManager.h
+    src/connections/TcpConnection.cpp
+    src/connections/TcpConnection.h
+    src/connections/UdpConnection.cpp
+    src/connections/UdpConnection.h
+    src/connections/WebSocketConnection.cpp
+    src/connections/WebSocketConnection.h
+    src/connections/HttpConnection.cpp
+    src/connections/HttpConnection.h
+    src/connections/MqttConnection.cpp
+    src/connections/MqttConnection.h
+)
+if(MACHINEVISION_WITH_INDUSTRIAL_PROTOCOLS)
+    list(APPEND CONNECTION_MANAGER_SOURCES
         src/connections/OpcUaConnection.cpp
         src/connections/OpcUaConnection.h
         src/connections/EtherNetIpConnection.cpp
         src/connections/EtherNetIpConnection.h
+    )
+endif()
+
+qt_add_qml_module(ConnectionManager
+    URI com.lcy.connectionManager
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/com/lcy/connectionManager
+    SOURCES ${CONNECTION_MANAGER_SOURCES}
 )
 
 target_include_directories(ConnectionManager PRIVATE
@@ -73,8 +80,11 @@ target_include_directories(ConnectionManager PRIVATE
 
 target_link_libraries(ConnectionManager
     PRIVATE Qt6::SerialBus Qt6::SerialPort Qt6::Gui Qt6::Network Qt6::WebSockets AuthManager
-            open62541 plctag_static
 )
+if(MACHINEVISION_WITH_INDUSTRIAL_PROTOCOLS)
+    target_link_libraries(ConnectionManager PRIVATE open62541 plctag_static)
+    target_compile_definitions(ConnectionManager PRIVATE MACHINEVISION_WITH_INDUSTRIAL_PROTOCOLS=1)
+endif()
 
 qt_add_qml_module(CameraManager
     URI com.lcy.cameraManager

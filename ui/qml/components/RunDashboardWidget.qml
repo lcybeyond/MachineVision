@@ -222,11 +222,11 @@ Item {
                             anchors.rightMargin: 7
                             spacing: 4
 
-                            Label { text: Language.text("序号"); color: Theme.textSecondary; font.pixelSize: 10; font.weight: Font.DemiBold; Layout.preferredWidth: 32 }
-                            Label { text: Language.text("检测项"); color: Theme.textSecondary; font.pixelSize: 10; font.weight: Font.DemiBold; Layout.fillWidth: true; elide: Text.ElideRight }
-                            Label { text: Language.text("值"); color: Theme.textSecondary; font.pixelSize: 10; font.weight: Font.DemiBold; Layout.preferredWidth: 78; horizontalAlignment: Text.AlignRight }
-                            Label { text: Language.text("单位"); color: Theme.textSecondary; font.pixelSize: 10; font.weight: Font.DemiBold; Layout.preferredWidth: 46; horizontalAlignment: Text.AlignRight }
-                            Label { text: Language.text("结果"); color: Theme.textSecondary; font.pixelSize: 10; font.weight: Font.DemiBold; Layout.preferredWidth: 40; horizontalAlignment: Text.AlignRight }
+                            Label { text: Language.text("序号"); color: Theme.textSecondary; font.pixelSize: 10; font.weight: Font.DemiBold; Layout.preferredWidth: 26 }
+                            Label { text: Language.text("检测项"); color: Theme.textSecondary; font.pixelSize: 10; font.weight: Font.DemiBold; Layout.fillWidth: true; Layout.minimumWidth: 44; elide: Text.ElideRight }
+                            Label { text: Language.text("值"); color: Theme.textSecondary; font.pixelSize: 10; font.weight: Font.DemiBold; Layout.preferredWidth: 62; horizontalAlignment: Text.AlignRight }
+                            Label { text: Language.text("单位"); color: Theme.textSecondary; font.pixelSize: 10; font.weight: Font.DemiBold; Layout.preferredWidth: 30; horizontalAlignment: Text.AlignRight }
+                            Label { text: Language.text("结果"); color: Theme.textSecondary; font.pixelSize: 10; font.weight: Font.DemiBold; Layout.preferredWidth: 36; horizontalAlignment: Text.AlignRight }
                         }
                     }
 
@@ -263,7 +263,7 @@ Item {
                                     text: resultRow.index + 1
                                     color: Theme.textMuted
                                     font.pixelSize: 9
-                                    Layout.preferredWidth: 32
+                                    Layout.preferredWidth: 26
                                 }
                                 Label {
                                     text: resultRow.modelData.name || "-"
@@ -277,7 +277,7 @@ Item {
                                                  ? resultRow.modelData.value : "-")
                                     color: Theme.textPrimary
                                     font.pixelSize: 9
-                                    Layout.preferredWidth: 78
+                                    Layout.preferredWidth: 62
                                     horizontalAlignment: Text.AlignRight
                                     elide: Text.ElideLeft
                                 }
@@ -285,7 +285,7 @@ Item {
                                     text: resultRow.modelData.unit || ""
                                     color: Theme.textMuted
                                     font.pixelSize: 9
-                                    Layout.preferredWidth: 46
+                                    Layout.preferredWidth: 30
                                     horizontalAlignment: Text.AlignRight
                                 }
                                 Label {
@@ -293,7 +293,7 @@ Item {
                                     color: resultRow.modelData.ok === true ? Theme.success : Theme.danger
                                     font.pixelSize: 9
                                     font.weight: Font.DemiBold
-                                    Layout.preferredWidth: 40
+                                    Layout.preferredWidth: 36
                                     horizontalAlignment: Text.AlignRight
                                 }
                             }

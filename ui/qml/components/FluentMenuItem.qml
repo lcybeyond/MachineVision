@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import com.lcy.theme
+pragma ComponentBehavior: Bound
 
 MenuItem {
     id: root

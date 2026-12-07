@@ -2,6 +2,7 @@ import QtQuick
 import com.lcy.language
 import com.lcy.theme
 import QtQuick.Controls
+pragma ComponentBehavior: Bound
 
 Item {
     id: root
